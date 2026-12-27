@@ -1,0 +1,224 @@
+[
+  {
+    "original_file": "./7717571926390099241.mp4",
+    "original_size_bytes": 121527462,
+    "md5": "150084a8516b7dd4f3cbdd813018a57d",
+    "chunk_size_bytes": 52428800,
+    "parts": [
+      {
+        "part": 1,
+        "file": "./7717571926390099241_Part_1.mp4",
+        "size_bytes": 52428800,
+        "md5": "a2d451af8204b6a067df6b03750d3b36"
+      },
+      {
+        "part": 2,
+        "file": "./7717571926390099241_Part_2.mp4",
+        "size_bytes": 52428800,
+        "md5": "202d46888c630982d6d21e05099135b6"
+      },
+      {
+        "part": 3,
+        "file": "./7717571926390099241_Part_3.mp4",
+        "size_bytes": 16669862,
+        "md5": "d2501802a39f43eaf5d9aed7bfb58258"
+      }
+    ]
+  },
+  {
+    "original_file": "./7717935158250179840.mp4",
+    "original_size_bytes": 114372682,
+    "md5": "84982b97abf98223e2958356337674c5",
+    "chunk_size_bytes": 52428800,
+    "parts": [
+      {
+        "part": 1,
+        "file": "./7717935158250179840_Part_1.mp4",
+        "size_bytes": 52428800,
+        "md5": "ce94d3b217dde774849e659f92c6ab34"
+      },
+      {
+        "part": 2,
+        "file": "./7717935158250179840_Part_2.mp4",
+        "size_bytes": 52428800,
+        "md5": "878ba6c9ed72dac6ea2e3ca86f7febd8"
+      },
+      {
+        "part": 3,
+        "file": "./7717935158250179840_Part_3.mp4",
+        "size_bytes": 9515082,
+        "md5": "ab67d0132e144f81844df33e10dc3bfd"
+      }
+    ]
+  },
+  {
+    "original_file": "./7721978266382306587.mp4",
+    "original_size_bytes": 113064086,
+    "md5": "af37e447d7af5a532e2707cede04957b",
+    "chunk_size_bytes": 52428800,
+    "parts": [
+      {
+        "part": 1,
+        "file": "./7721978266382306587_Part_1.mp4",
+        "size_bytes": 52428800,
+        "md5": "293d1140b620d3e9f30e7cb4844b18b2"
+      },
+      {
+        "part": 2,
+        "file": "./7721978266382306587_Part_2.mp4",
+        "size_bytes": 52428800,
+        "md5": "0304706b46b8b50ad13f020ff9847f9d"
+      },
+      {
+        "part": 3,
+        "file": "./7721978266382306587_Part_3.mp4",
+        "size_bytes": 8206486,
+        "md5": "681ce9090820ed3f4d72eb135738d1f3"
+      }
+    ]
+  },
+  {
+    "original_file": "./7720622154353495330.mp4",
+    "original_size_bytes": 114654665,
+    "md5": "4c4f401d706dc6c276285a5ba753bb00",
+    "chunk_size_bytes": 52428800,
+    "parts": [
+      {
+        "part": 1,
+        "file": "./7720622154353495330_Part_1.mp4",
+        "size_bytes": 52428800,
+        "md5": "4efbd2ae6a87b2be8356ae4871d7044b"
+      },
+      {
+        "part": 2,
+        "file": "./7720622154353495330_Part_2.mp4",
+        "size_bytes": 52428800,
+        "md5": "c99601a2ddb8445da79f567dfaf3567c"
+      },
+      {
+        "part": 3,
+        "file": "./7720622154353495330_Part_3.mp4",
+        "size_bytes": 9797065,
+        "md5": "c7df1334c99563b3de4564d7e9e74bfe"
+      }
+    ]
+  },
+  {
+    "original_file": "./7721744820527500585.mp4",
+    "original_size_bytes": 162853265,
+    "md5": "e93d748a5aff993728c1080d3440dd2d",
+    "chunk_size_bytes": 52428800,
+    "parts": [
+      {
+        "part": 1,
+        "file": "./7721744820527500585_Part_1.mp4",
+        "size_bytes": 52428800,
+        "md5": "d7fde82bc5e602bab20348daf7a9286d"
+      },
+      {
+        "part": 2,
+        "file": "./7721744820527500585_Part_2.mp4",
+        "size_bytes": 52428800,
+        "md5": "bbd3d29b8e0360819de6f71adb0bab3d"
+      },
+      {
+        "part": 3,
+        "file": "./7721744820527500585_Part_3.mp4",
+        "size_bytes": 52428800,
+        "md5": "bb055edee549dee076e6771cbf0a8585"
+      },
+      {
+        "part": 4,
+        "file": "./7721744820527500585_Part_4.mp4",
+        "size_bytes": 5566865,
+        "md5": "05dfc5b151d10ff47fe78792710d6ee5"
+      }
+    ]
+  },
+  {
+    "original_file": "./7721747655843400975.mp4",
+    "original_size_bytes": 151918234,
+    "md5": "3c6d36b61f51f4b18236098c3ed77bde",
+    "chunk_size_bytes": 52428800,
+    "parts": [
+      {
+        "part": 1,
+        "file": "./7721747655843400975_Part_1.mp4",
+        "size_bytes": 52428800,
+        "md5": "f7540bd2e7e2cafd3de0da29ca25d2bb"
+      },
+      {
+        "part": 2,
+        "file": "./7721747655843400975_Part_2.mp4",
+        "size_bytes": 52428800,
+        "md5": "2b4aae00b607b186eb0c4325d176ac08"
+      },
+      {
+        "part": 3,
+        "file": "./7721747655843400975_Part_3.mp4",
+        "size_bytes": 47060634,
+        "md5": "9e2e6218fbc64e71b4a0059a425276d4"
+      }
+    ]
+  },
+  {
+    "original_file": "./7723489077487488275.mp4",
+    "original_size_bytes": 154528511,
+    "md5": "6cc7678e81ce872294ab214d0df7eda8",
+    "chunk_size_bytes": 52428800,
+    "parts": [
+      {
+        "part": 1,
+        "file": "./7723489077487488275_Part_1.mp4",
+        "size_bytes": 52428800,
+        "md5": "5d914102d4995556e83defd94e657b5e"
+      },
+      {
+        "part": 2,
+        "file": "./7723489077487488275_Part_2.mp4",
+        "size_bytes": 52428800,
+        "md5": "adb7f1be192f13fcdbf4e38d2a2d626e"
+      },
+      {
+        "part": 3,
+        "file": "./7723489077487488275_Part_3.mp4",
+        "size_bytes": 49670911,
+        "md5": "4fe50c0558b0380e0d2f25004a974718"
+      }
+    ]
+  },
+  {
+    "original_file": "./7723017605661077873.mp4",
+    "original_size_bytes": 191328842,
+    "md5": "3d28e4df9970a8acd782dc5464d95c7a",
+    "chunk_size_bytes": 52428800,
+    "parts": [
+      {
+        "part": 1,
+        "file": "./7723017605661077873_Part_1.mp4",
+        "size_bytes": 52428800,
+        "md5": "4a4b3cf66a64fee94033b74c1da80b6a"
+      },
+      {
+        "part": 2,
+        "file": "./7723017605661077873_Part_2.mp4",
+        "size_bytes": 52428800,
+        "md5": "ff2cacf8592474681897ded5596af348"
+      },
+      {
+        "part": 3,
+        "file": "./7723017605661077873_Part_3.mp4",
+        "size_bytes": 52428800,
+        "md5": "1e222705b599ff262958b3b9920b11eb"
+      },
+      {
+        "part": 4,
+        "file": "./7723017605661077873_Part_4.mp4",
+        "size_bytes": 34042442,
+        "md5": "a1ae11c30ae0067b39209f9446f00265"
+      }
+    ]
+  }
+]
+
+ 
