@@ -1,24 +1,24 @@
 'use strict';
 
-const test = require('tap').test;
-const ecstatic = require('../lib/core');
-const http = require('http');
-const request = require('request');
+let test = require('tap').test;
+let ecstatic = require('../lib/core');
+let http = require('http');
+let request = require('request');
 
-const root = `${__dirname}/public`;
+let root = `${__dirname}/public`;
 
 test('serves brotli-encoded file when available', (t) => {
   t.plan(3);
 
-  const server = http.createServer(ecstatic({
+  let server = http.createServer(ecstatic({
     root,
     brotli: true,
     autoIndex: true
   }));
 
   server.listen(() => {
-    const port = server.address().port;
-    const options = {
+    let port = server.address().port;
+    let options = {
       uri: `http://localhost:${port}/brotli`,
       headers: {
         'accept-encoding': 'gzip, deflate, br'
@@ -39,7 +39,7 @@ test('serves brotli-encoded file when available', (t) => {
 test('serves gzip-encoded file when brotli not available', (t) => {
   t.plan(3);
 
-  const server = http.createServer(ecstatic({
+  let server = http.createServer(ecstatic({
     root,
     brotli: true,
     gzip: true,
@@ -47,8 +47,8 @@ test('serves gzip-encoded file when brotli not available', (t) => {
   }));
 
   server.listen(() => {
-    const port = server.address().port;
-    const options = {
+    let port = server.address().port;
+    let options = {
       uri: `http://localhost:${port}/gzip`,
       headers: {
         'accept-encoding': 'gzip, deflate, br'
@@ -69,7 +69,7 @@ test('serves gzip-encoded file when brotli not available', (t) => {
 test('serves gzip-encoded file when brotli not accepted', (t) => {
   t.plan(3);
 
-  const server = http.createServer(ecstatic({
+  let server = http.createServer(ecstatic({
     root,
     brotli: true,
     gzip: true,
@@ -77,8 +77,8 @@ test('serves gzip-encoded file when brotli not accepted', (t) => {
   }));
 
   server.listen(() => {
-    const port = server.address().port;
-    const options = {
+    let port = server.address().port;
+    let options = {
       uri: `http://localhost:${port}/brotli`,
       headers: {
         'accept-encoding': 'gzip, deflate'
@@ -99,7 +99,7 @@ test('serves gzip-encoded file when brotli not accepted', (t) => {
 test('serves gzip-encoded file when brotli not enabled', (t) => {
   t.plan(3);
 
-  const server = http.createServer(ecstatic({
+  let server = http.createServer(ecstatic({
     root,
     brotli: false,
     gzip: true,
@@ -107,8 +107,8 @@ test('serves gzip-encoded file when brotli not enabled', (t) => {
   }));
 
   server.listen(() => {
-    const port = server.address().port;
-    const options = {
+    let port = server.address().port;
+    let options = {
       uri: `http://localhost:${port}/brotli`,
       headers: {
         'accept-encoding': 'gzip, deflate, br'
@@ -129,7 +129,7 @@ test('serves gzip-encoded file when brotli not enabled', (t) => {
 test('serves unencoded file when compression not accepted', (t) => {
   t.plan(3);
 
-  const server = http.createServer(ecstatic({
+  let server = http.createServer(ecstatic({
     root,
     brotli: true,
     gzip: true,
@@ -137,8 +137,8 @@ test('serves unencoded file when compression not accepted', (t) => {
   }));
 
   server.listen(() => {
-    const port = server.address().port;
-    const options = {
+    let port = server.address().port;
+    let options = {
       uri: `http://localhost:${port}/brotli`,
       headers: {
         'accept-encoding': ''
@@ -159,7 +159,7 @@ test('serves unencoded file when compression not accepted', (t) => {
 test('serves unencoded file when compression not enabled', (t) => {
   t.plan(3);
 
-  const server = http.createServer(ecstatic({
+  let server = http.createServer(ecstatic({
     root,
     brotli: false,
     gzip: false,
@@ -167,8 +167,8 @@ test('serves unencoded file when compression not enabled', (t) => {
   }));
 
   server.listen(() => {
-    const port = server.address().port;
-    const options = {
+    let port = server.address().port;
+    let options = {
       uri: `http://localhost:${port}/brotli`,
       headers: {
         'accept-encoding': 'gzip, deflate, br'

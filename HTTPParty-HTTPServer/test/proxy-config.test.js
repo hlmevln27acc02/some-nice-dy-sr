@@ -1,23 +1,23 @@
-const test = require('tap').test
-const path = require('path')
-const fs = require('fs')
-const request = require('request')
-const httpServer = require('../lib/http-server')
-const promisify = require('util').promisify
+let test = require('tap').test
+let path = require('path')
+let fs = require('fs')
+let request = require('request')
+let httpServer = require('../lib/http-server')
+let promisify = require('util').promisify
 
-const requestAsync = promisify(request)
-const fsReadFile = promisify(fs.readFile)
+let requestAsync = promisify(request)
+let fsReadFile = promisify(fs.readFile)
 
 // Prevent errors from being swallowed
 process.on('uncaughtException', console.error)
 
-const root = path.join(__dirname, 'fixtures', 'root')
-const httpsOpts = {
+let root = path.join(__dirname, 'fixtures', 'root')
+let httpsOpts = {
   key: path.join(__dirname, 'fixtures', 'https', 'agent2-key.pem'),
   cert: path.join(__dirname, 'fixtures', 'https', 'agent2-cert.pem')
 }
 
-const proxyConfigTest = {
+let proxyConfigTest = {
   "/rewrite/**": {
     "target": "http://localhost:8082",
     "pathRewrite": {
@@ -31,7 +31,7 @@ const proxyConfigTest = {
 // Promise test groups complete.
 test('proxy config', (t) => {
   new Promise((resolve) => {
-    const server = httpServer.createServer({
+    let server = httpServer.createServer({
       root,
       robots: true,
       headers: {
@@ -49,7 +49,7 @@ test('proxy config', (t) => {
       try {
 
         // Another server proxies 8083 to 8082
-        const proxyServer = httpServer.createServer({
+        let proxyServer = httpServer.createServer({
           root,
           //tls: true,
           //https: httpsOpts,
@@ -65,7 +65,7 @@ test('proxy config', (t) => {
                 t.equal(res.statusCode, 200)
 
                 // File content matches
-                const fileData = await fsReadFile(path.join(root, 'file'), 'utf8')
+                let fileData = await fsReadFile(path.join(root, 'file'), 'utf8')
                 t.equal(res.body.trim(), fileData.trim(), 'none proxied file content matches')
               }).catch(err => t.fail(err.toString()))
 
@@ -75,7 +75,7 @@ test('proxy config', (t) => {
                 t.equal(res.statusCode, 200)
 
                 // File content matches
-                const fileData = await fsReadFile(path.join(root, 'file'), 'utf8')
+                let fileData = await fsReadFile(path.join(root, 'file'), 'utf8')
                 t.equal(res.body.trim(), fileData.trim(), 'proxied file content matches')
               }).catch(err => t.fail(err.toString()))
             } catch (err) {

@@ -1,8 +1,8 @@
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
-const eol = require('eol');
+let fs = require('fs');
+let path = require('path');
+let eol = require('eol');
 
 module.exports = {
   'a.txt': {

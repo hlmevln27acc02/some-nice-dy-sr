@@ -1,8 +1,8 @@
 'use strict';
 
-const icons = require('./icons.json');
+let icons = require('./icons.json');
 
-const IMG_SIZE = 16;
+let IMG_SIZE = 16;
 
 let css = `i.icon { display: block; height: ${IMG_SIZE}px; width: ${IMG_SIZE}px; background: no-repeat center; }\n`;
 css += 'table tr { white-space: nowrap; }\n';

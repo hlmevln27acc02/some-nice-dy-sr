@@ -1,16 +1,16 @@
 'use strict';
 
-const test = require('tap').test;
-const ecstatic = require('../lib/core');
-const http = require('http');
-const request = require('request');
-const path = require('path');
+let test = require('tap').test;
+let ecstatic = require('../lib/core');
+let http = require('http');
+let request = require('request');
+let path = require('path');
 
-const root = `${__dirname}/public`;
-const baseDir = 'base';
+let root = `${__dirname}/public`;
+let baseDir = 'base';
 
 test('url encoding in href', (t) => {
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({
       root,
       baseDir,
@@ -20,8 +20,8 @@ test('url encoding in href', (t) => {
   );
 
   server.listen(0, () => {
-    const port = server.address().port;
-    const uri = `http://localhost:${port}${path.join('/', baseDir, 'show-dir%24%24href_encoding%24%24')}`;
+    let port = server.address().port;
+    let uri = `http://localhost:${port}${path.join('/', baseDir, 'show-dir%24%24href_encoding%24%24')}`;
     request.get({
       uri,
     }, (err, res, body) => {

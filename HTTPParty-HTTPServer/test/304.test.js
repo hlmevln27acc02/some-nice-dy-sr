@@ -1,19 +1,19 @@
 'use strict';
 
-const test = require('tap').test;
-const ecstatic = require('../lib/core');
-const http = require('http');
-const request = require('request');
-const path = require('path');
-const portfinder = require('portfinder');
+let test = require('tap').test;
+let ecstatic = require('../lib/core');
+let http = require('http');
+let request = require('request');
+let path = require('path');
+let portfinder = require('portfinder');
 
-const root = `${__dirname}/public`;
-const baseDir = 'base';
+let root = `${__dirname}/public`;
+let baseDir = 'base';
 
 test('304_not_modified_strong', (t) => {
-  const file = 'a.txt';
+  let file = 'a.txt';
 
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({
       root,
       gzip: true,
@@ -26,8 +26,8 @@ test('304_not_modified_strong', (t) => {
   );
 
   server.listen(0, () => {
-    const port = server.address().port;
-    const uri = `http://localhost:${port}${path.join('/', baseDir, file)}`;
+    let port = server.address().port;
+    let uri = `http://localhost:${port}${path.join('/', baseDir, file)}`;
 
     request.get({
       uri,
@@ -58,9 +58,9 @@ test('304_not_modified_strong', (t) => {
 });
 
 test('304_not_modified_weak', (t) => {
-  const file = 'b.txt';
+  let file = 'b.txt';
 
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({
       root,
       gzip: true,
@@ -73,9 +73,9 @@ test('304_not_modified_weak', (t) => {
   );
 
   server.listen(0, () => {
-    const port = server.address().port;
-    const uri = `http://localhost:${port}${path.join('/', baseDir, file)}`;
-    const now = (new Date()).toString();
+    let port = server.address().port;
+    let uri = `http://localhost:${port}${path.join('/', baseDir, file)}`;
+    let now = (new Date()).toString();
 
     request.get({
       uri,
@@ -104,9 +104,9 @@ test('304_not_modified_weak', (t) => {
 });
 
 test('304_not_modified_strong_compare', (t) => {
-  const file = 'b.txt';
+  let file = 'b.txt';
 
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({
       root,
       gzip: true,
@@ -119,9 +119,9 @@ test('304_not_modified_strong_compare', (t) => {
   );
 
   server.listen(0, () => {
-    const port = server.address().port;
-    const uri = `http://localhost:${port}${path.join('/', baseDir, file)}`;
-    const now = (new Date()).toString();
+    let port = server.address().port;
+    let uri = `http://localhost:${port}${path.join('/', baseDir, file)}`;
+    let now = (new Date()).toString();
     let etag = null;
 
     request.get({
@@ -172,9 +172,9 @@ test('304_not_modified_strong_compare', (t) => {
 
 
 test('304_not_modified_weak_compare', (t) => {
-  const file = 'c.js';
+  let file = 'c.js';
 
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({
       root,
       gzip: true,
@@ -186,9 +186,9 @@ test('304_not_modified_weak_compare', (t) => {
   );
 
   server.listen(0, () => {
-    const port = server.address().port;
-    const uri = `http://localhost:${port}${path.join('/', baseDir, file)}`;
-    const now = (new Date()).toString();
+    let port = server.address().port;
+    let uri = `http://localhost:${port}${path.join('/', baseDir, file)}`;
+    let now = (new Date()).toString();
     let etag = null;
 
     request.get({

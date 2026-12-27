@@ -1,17 +1,17 @@
-const test = require('tap').test;
-const path = require('path');
-const fs = require('fs');
-const request = require('request');
-const httpServer = require('../lib/http-server');
-const promisify = require('util').promisify;
+let test = require('tap').test;
+let path = require('path');
+let fs = require('fs');
+let request = require('request');
+let httpServer = require('../lib/http-server');
+let promisify = require('util').promisify;
 
-const requestAsync = promisify(request);
-const fsReadFile = promisify(fs.readFile);
+let requestAsync = promisify(request);
+let fsReadFile = promisify(fs.readFile);
 
 // Prevent errors from being swallowed
 process.on('uncaughtException', console.error);
 
-const root = path.join(__dirname, 'fixtures', 'root');
+let root = path.join(__dirname, 'fixtures', 'root');
 
 // Tests are grouped into those which can run together. The groups are given
 // their own port to run on and live inside a Promise. Tests are done when all
@@ -19,7 +19,7 @@ const root = path.join(__dirname, 'fixtures', 'root');
 test('http-server main', (t) => {
   Promise.all([
     new Promise((resolve) => {
-      const server = httpServer.createServer({
+      let server = httpServer.createServer({
         root,
         robots: true,
         headers: {
@@ -34,7 +34,7 @@ test('http-server main', (t) => {
         gzip: true
       });
       server.listen(0, async () => {
-        const port = server.address().port;
+        let port = server.address().port;
         try {
 
           // Since none of these depend on anything not already declared, they
@@ -45,7 +45,7 @@ test('http-server main', (t) => {
               // files should be served from the root
               t.equal(res.statusCode, 200);
 
-              const fileData = await fsReadFile(path.join(root, 'file'), 'utf8');
+              let fileData = await fsReadFile(path.join(root, 'file'), 'utf8');
               t.equal(res.body.trim(), fileData.trim(), 'root file content matches');
             }).catch(err => t.fail(err.toString())),
 
@@ -133,14 +133,14 @@ test('http-server main', (t) => {
           ]);
 
           // Another server proxies to the main server
-          const proxyServer = httpServer.createServer({
+          let proxyServer = httpServer.createServer({
             proxy: `http://localhost:${port}`,
             root: path.join(__dirname, 'fixtures')
           });
 
           await new Promise((resolve) => {
             proxyServer.listen(0, async () => {
-              const proxyPort = proxyServer.address().port;
+              let proxyPort = proxyServer.address().port;
               try {
                 // Serve files from proxy root
                 await requestAsync(`http://localhost:${proxyPort}/root/file`).then(async (res) => {
@@ -148,7 +148,7 @@ test('http-server main', (t) => {
                   t.equal(res.statusCode, 200);
 
                   // File content matches
-                  const fileData = await fsReadFile(path.join(root, 'file'), 'utf8');
+                  let fileData = await fsReadFile(path.join(root, 'file'), 'utf8');
                   t.equal(res.body.trim(), fileData.trim(), 'proxied root file content matches');
                 }).catch(err => t.fail(err.toString()));
 
@@ -158,7 +158,7 @@ test('http-server main', (t) => {
                   t.equal(res.statusCode, 200);
 
                   // File content matches
-                  const fileData = await fsReadFile(path.join(root, 'file'), 'utf8');
+                  let fileData = await fsReadFile(path.join(root, 'file'), 'utf8');
                   t.equal(res.body.trim(), fileData.trim(), 'proxy fallback root file content matches');
                 }).catch(err => t.fail(err.toString()));
               } catch (err) {
@@ -179,14 +179,14 @@ test('http-server main', (t) => {
       });
     }),
     new Promise((resolve) => {
-      const server = httpServer.createServer({
+      let server = httpServer.createServer({
         root,
         username: 'correct_username',
         password: 'correct_password'
       });
 
       server.listen(0, async () => {
-        const authPort1 = server.address().port;
+        let authPort1 = server.address().port;
         try {
           await Promise.all([
             // Bad request with no auth
@@ -236,7 +236,7 @@ test('http-server main', (t) => {
               }
             }).then(async (res) => {
               t.equal(res.statusCode, 200);
-              const fileData = await fsReadFile(path.join(root, 'file'), 'utf8');
+              let fileData = await fsReadFile(path.join(root, 'file'), 'utf8');
               t.equal(res.body.trim(), fileData.trim(), 'auth-protected file with good auth has expected file content');
             }).catch(err => t.fail(err.toString())),
           ]);
@@ -250,14 +250,14 @@ test('http-server main', (t) => {
     }),
 
     new Promise((resolve) => {
-      const server = httpServer.createServer({
+      let server = httpServer.createServer({
         root,
         username: 'correct_username',
         password: 123456
       });
 
       server.listen(0, async () => {
-        const authPort2 = server.address().port;
+        let authPort2 = server.address().port;
         try {
           await Promise.all([
             // regression test
@@ -286,7 +286,7 @@ test('http-server main', (t) => {
               }
             }).then(async (res) => {
               t.equal(res.statusCode, 200);
-              const fileData = await fsReadFile(path.join(root, 'file'), 'utf8');
+              let fileData = await fsReadFile(path.join(root, 'file'), 'utf8');
               t.equal(res.body.trim(), fileData.trim(), 'numeric auth with good auth has expected file content');
             }).catch(err => t.fail(err.toString()))
           ]);
@@ -300,19 +300,19 @@ test('http-server main', (t) => {
     }),
 
     new Promise((resolve) => {
-      const server = httpServer.createServer({
+      let server = httpServer.createServer({
         root,
         baseDir: '/test'
       });
 
       server.listen(0, async () => {
-        const baseDirPort = server.address().port;
+        let baseDirPort = server.address().port;
         try {
           await Promise.all([
             // should serve files at the specified baseDir
             requestAsync(`http://localhost:${baseDirPort}/test/file`).then(async (res) => {
               t.equal(res.statusCode, 200);
-              const fileData = await fsReadFile(path.join(root, 'file'), 'utf8');
+              let fileData = await fsReadFile(path.join(root, 'file'), 'utf8');
               t.equal(res.body.trim(), fileData.trim());
             }).catch(err => t.fail(err.toString())),
 

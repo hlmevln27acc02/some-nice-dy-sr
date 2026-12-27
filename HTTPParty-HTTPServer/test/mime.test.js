@@ -1,7 +1,7 @@
 'use strict';
 
-const test = require('tap').test;
-const mime = require('mime');
+let test = require('tap').test;
+let mime = require('mime');
 
 test('mime package lookup', (t) => {
   t.plan(7);

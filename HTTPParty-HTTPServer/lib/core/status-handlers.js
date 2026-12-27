@@ -1,6 +1,6 @@
 'use strict';
 
-const he = require('he');
+let he = require('he');
 
 // not modified
 exports['304'] = (res) => {
@@ -60,8 +60,8 @@ exports['500'] = (res, next, opts) => {
   } catch (e) {
     // errors may have triggered headers being sent already, make sure we don't hide the underlying error
   }
-  const error = String(opts.error.stack || opts.error || 'No specified error');
-  const html = `${[
+  let error = String(opts.error.stack || opts.error || 'No specified error');
+  let html = `${[
     '<!doctype html>',
     '<html>',
     '  <head>',
@@ -82,8 +82,8 @@ exports['500'] = (res, next, opts) => {
 exports['400'] = (res, next, opts) => {
   res.statusCode = 400;
   res.setHeader('content-type', 'text/html');
-  const error = opts && opts.error ? String(opts.error) : 'Malformed request.';
-  const html = `${[
+  let error = opts && opts.error ? String(opts.error) : 'Malformed request.';
+  let html = `${[
     '<!doctype html>',
     '<html>',
     '  <head>',

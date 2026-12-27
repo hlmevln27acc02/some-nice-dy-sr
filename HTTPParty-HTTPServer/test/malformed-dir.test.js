@@ -1,12 +1,12 @@
 'use strict';
 
-const test = require('tap').test;
-const ecstatic = require('../lib/core');
-const http = require('http');
-const request = require('request');
+let test = require('tap').test;
+let ecstatic = require('../lib/core');
+let http = require('http');
+let request = require('request');
 
 test('malformed showdir uri', (t) => {
-  const server = http.createServer(ecstatic(__dirname, { showDir: true }));
+  let server = http.createServer(ecstatic(__dirname, { showDir: true }));
 
   t.plan(2);
 

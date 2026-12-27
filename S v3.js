@@ -2,20 +2,20 @@ import http from 'node:http';
 import { Readable } from 'node:stream';
 import path from 'node:path';
 
-const PORT = process.env.PORT || 3000;
+let PORT = process.env.PORT || 3000;
 
-const GITHUB_OWNER = 'hlmevln27acc02';
-const GITHUB_REPO = 'some-nice-dy-sr';
-const GITHUB_BRANCH = 'main';
+let GITHUB_OWNER = 'hlmevln27acc02';
+let GITHUB_REPO = 'some-nice-dy-sr';
+let GITHUB_BRANCH = 'main';
 
-const RAW_URL_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
-const MANIFEST_CACHE_TTL_MS = 60 * 1000;  // 1 minute
-const MAX_SINGLE_FILE_BYTES = 99 * 1024 * 1024; // 99 MiB direct single-file threshold
+let RAW_URL_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+let MANIFEST_CACHE_TTL_MS = 60 * 1000;  // 1 minute
+let MAX_SINGLE_FILE_BYTES = 99 * 1024 * 1024; // 99 MiB direct single-file threshold
 
-const GITHUB_COOKIE =
+let GITHUB_COOKIE =
   '_octo=GH1.1.1564484599.1798321112; GHCC=Required:1-Analytics:0-SocialMedia:0-Advertising:0; cpu_bucket=sm; preferred_color_mode=dark; tz=Asia%2FKuala_Lumpur; _device_id=3796d30885afda5dadd58b92685f057b; datadome=buBkrI6tyXIVbM1E8xGW5EXkGZ9exMuqZj6l0IuYEzKNTxieAHLCDawt9FrSq~tHhZz7PZFwTtJyXKixenPJ9DKDU4eJM8wL2x5A9xLq_94f6yT1X0TJAkUXdzdRFh9r; saved_user_sessions=371653727%3AY71KDNmB7z9mq1rqU8_z0frC5YRevFeIUvqpRmUs2TJAj2Bz; user_session=Y71KDNmB7z9mq1rqU8_z0frC5YRevFeIUvqpRmUs2TJAj2Bz; __Host-user_session_same_site=Y71KDNmB7z9mq1rqU8_z0frC5YRevFeIUvqpRmUs2TJAj2Bz; tz=Asia%2FKuala_Lumpur; color_mode=%7B%22color_mode%22%3A%22auto%22%2C%22light_theme%22%3A%22light%22%2C%22dark_theme%22%3A%22dark%22%7D; logged_in=yes; dotcom_user=hlmevln27acc02; ui_eligible=code_view.issues.repos; notifications_web_disabled=1800999887; last_write_ms=1798345920076; __Host-ghlw=eKcn6ukSGb%2BnvP3NRTnon4%2FEIjNBQ2SURTu%2BniokSilAszjfAbLgwGwb73ImnJtgSIY5bz0vkFD%2F54qeDz0vx90MMw9L%2BhBdQzhzBGS0ZDwF1lcYyj7keU1ueRCtuAUfO39yd4dwDuJaaDSgsNm2aMsyYKEFl5vY5PEOkNVgOrLoCL6ewYemuvw1HssyQMludqxm2P%2F82kRr3MU1isVqd%2BLxkoYqItByV5aJYgoli9VJO0aEdmoXhKISYN8HHcnk6rFJC6AMKrHedM4%2BzRGcbEfGv1q%2Boj2g5KtcECC%2B0WM3Utc%2F%2FK%2FeAFj%2B7s7uYXVNJNlp8uHsZLaLWMcWdAVWOhjxbaQscQSl2UUC4LBr5cujecJqscO%2BWa8KEjHgqL5nrSINggI41y0gH3uMU8R21lD9TEo21xSFd3RL9OrcSOLJ79%2Fe7in4E1dlaxQtBJ%2Fvp2tRkJAQLmcCDsI%3D--5hJkSBx5EWw0MyrZ--HOJSaStEfAaCiLMZIQSDAw%3D%3D; _gh_sess=TEPRuhKoSSJOmpA0HI2cbSTDqby3obEqT1%2BAWlF2fzu5vtdqaCWgb2DFOLVMBwRhEJkbBNCjWlHCmO5Xa2W53%2Fa5tzIT1wBdaEoKH4bgQ%2BV%2BhfveGVAbI3OgaBBBWJcAz2b3f%2FxvVirwpVGOpPOqU6%2BPxh5TbbCkkBnOSlsClsIMFS8VzcMfaPOTimdxfXV9Z%2BO6kraGoBt0gWwPz8cQ3ohTPsZYsC0hcZunKGqt46QGU72Rz3LTbNO%2B%2BNv0FhZw40m7NLcpHpqMSmwiBWhg%2FLd5W973xdOLRNeb%2F9eTnafxU98DK%2BXwrqbOKMHthDlaRdnHXgFjDc7Nx1PR%2BSgXwNDw07A8lZRHGH%2Fufbg4aKZhLQXSgly%2FvunM3SpIEXmZDVA0TgWJYXWZVFaRrIfsk2l4Os5hZNqbz2zsmYykdZRovKF%2BL%2F5omU%2FzO6kvZ0yq21EKl%2FussRpb2Y6S3E6ZJc5b%2FkyjgNUpJwY7Ewv1hC3ebnqpEn85tT7ZF%2FqjBzDzFORzDUED2cciHXv9JsQU6fMO2%2BFfcfFJTYcoAuMCSdbbCs2AXB25KanHAT%2Bhae9HabuEAvgvRBu6fcUx753ISRhibAUSTy6mEdKwWXmgylgfmHXbXxfvBNBPEadgAz%2BXfYZFUg2jpTSUEVs%2FagburapIaijoNffm2JoAK2k483nlAbdpfF05BLYRGTdPmAZNhRj6S7SfJfJPEI%2F6knMCycNhrcIaaj6aCvebZXIpaiA%2FV2Sigs60M2ydcyZWeG32fB%2BHe3fmzyoPCE4jt%2B86VXZVIn%2BAd5cchmGzXxEST%2FJqokYZpT6NLsIle9a96zPWJCM9yPv80P8UFkJVQmArmpYCUvg%2BzB0z2JM5ZwnuKINsXho06gyvWulF4sc%3D--rBXoph43i%2F5W0XIi--MJCYbjMD9SeHIVra1ibDDA%3D%3D; _dd_s_v2=id=f23ea251-bdc1-45d9-81c7-af0dabc06561&created=1798349504447&expire=1798350557561&c=0';
 
-const MIME_TYPES = {
+let MIME_TYPES = {
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.ogg': 'video/ogg',
@@ -27,16 +27,16 @@ const MIME_TYPES = {
 };
 
 // repoRelPath -> { rawUrl, expiresAt }
-const rawUrlCache = new Map();
+let rawUrlCache = new Map();
 // repoRelPath -> Promise<string> (deduplicates concurrent token fetches)
-const rawUrlInFlight = new Map();
+let rawUrlInFlight = new Map();
 
 // Manifest cache & inflight promise
 let manifestCache = { expiresAt: 0, records: null };
 let manifestInFlight = null;
 
 function getMimeType(filePath) {
-  const ext = path.extname(filePath).toLowerCase();
+  let ext = path.extname(filePath).toLowerCase();
   return MIME_TYPES[ext] || 'application/octet-stream';
 }
 
@@ -57,12 +57,12 @@ function encodeRepoPath(repoRelPath) {
 }
 
 function buildGithubRawUrl(repoRelPath) {
-  const encoded = encodeRepoPath(repoRelPath);
+  let encoded = encodeRepoPath(repoRelPath);
   return `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/raw/refs/heads/${GITHUB_BRANCH}/${encoded}`;
 }
 
 function buildGithubBlobReferer(repoRelPath) {
-  const encoded = encodeRepoPath(repoRelPath);
+  let encoded = encodeRepoPath(repoRelPath);
   return `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/blob/${GITHUB_BRANCH}/${encoded}`;
 }
 
@@ -101,30 +101,30 @@ function buildCookieFetchInit(repoRelPath, signal) {
  * the file payload, and caches the rawUrl for 5 minutes.
  */
 async function resolveRawContentUrl(repoRelPath, { forceRefresh = false } = {}) {
-  const now = Date.now();
-  const cached = rawUrlCache.get(repoRelPath);
+  let now = Date.now();
+  let cached = rawUrlCache.get(repoRelPath);
 
   if (!forceRefresh && cached && cached.expiresAt > now) {
     return cached.rawUrl;
   }
 
-  const inflightKey = `${forceRefresh ? 'refresh:' : ''}${repoRelPath}`;
+  let inflightKey = `${forceRefresh ? 'refresh:' : ''}${repoRelPath}`;
   if (rawUrlInFlight.has(inflightKey)) {
     return rawUrlInFlight.get(inflightKey);
   }
 
-  const promise = (async () => {
-    const targetUrl = buildGithubRawUrl(repoRelPath);
-    const controller = new AbortController();
+  let promise = (async () => {
+    let targetUrl = buildGithubRawUrl(repoRelPath);
+    let controller = new AbortController();
 
-    const resp = await fetch(targetUrl, buildCookieFetchInit(repoRelPath, controller.signal));
+    let resp = await fetch(targetUrl, buildCookieFetchInit(repoRelPath, controller.signal));
 
     if (!resp.ok) {
       controller.abort();
       throw new Error(`GitHub raw fetch failed (${resp.status}) for ${repoRelPath}`);
     }
 
-    const finalRawUrl = resp.url;
+    let finalRawUrl = resp.url;
     // Abort stream right after redirect URL & headers are received so we only get the token/URL
     controller.abort();
     resp.body?.cancel().catch(() => {});
@@ -147,9 +147,9 @@ async function resolveRawContentUrl(repoRelPath, { forceRefresh = false } = {}) 
  * Warms/caches rawcontent URLs for all parts of a split video in the background.
  */
 function prefetchAllPartTokens(partRepoPaths) {
-  for (const partPath of partRepoPaths) {
-    const norm = normalizeRelPath(partPath);
-    const cached = rawUrlCache.get(norm);
+  for (let partPath of partRepoPaths) {
+    let norm = normalizeRelPath(partPath);
+    let cached = rawUrlCache.get(norm);
     if (cached && cached.expiresAt > Date.now()) {
       continue;
     }
@@ -166,9 +166,9 @@ function prefetchAllPartTokens(partRepoPaths) {
  */
 async function fetchFromRawUrl(repoRelPath, start, end) {
   let rawUrl = await resolveRawContentUrl(repoRelPath);
-  const hadCache = rawUrlCache.has(repoRelPath);
+  let hadCache = rawUrlCache.has(repoRelPath);
 
-  const requestRange = async (url) =>
+  let requestRange = async (url) =>
     fetch(url, {
       method: 'GET',
       body: null,
@@ -196,23 +196,23 @@ async function fetchFromRawUrl(repoRelPath, start, end) {
 }
 
 async function getRemoteFileSize(repoRelPath) {
-  const resp = await fetchFromRawUrl(repoRelPath, 0, 0);
-  const contentRange = resp.headers.get('content-range');
+  let resp = await fetchFromRawUrl(repoRelPath, 0, 0);
+  let contentRange = resp.headers.get('content-range');
   resp.body?.cancel().catch(() => {});
 
   if (contentRange) {
-    const match = /\/(\d+)$/.exec(contentRange.trim());
+    let match = /\/(\d+)$/.exec(contentRange.trim());
     if (match) return Number(match[1]);
   }
 
-  const contentLength = resp.headers.get('content-length');
+  let contentLength = resp.headers.get('content-length');
   if (contentLength) return Number(contentLength);
 
   throw new Error(`Unable to determine remote size for ${repoRelPath}`);
 }
 
 async function getLargeFilesManifest() {
-  const now = Date.now();
+  let now = Date.now();
   if (manifestCache.records && manifestCache.expiresAt > now) {
     return manifestCache.records;
   }
@@ -223,16 +223,16 @@ async function getLargeFilesManifest() {
 
   manifestInFlight = (async () => {
     try {
-      const rawUrl = await resolveRawContentUrl('Large Files.json');
-      const resp = await fetch(rawUrl, { method: 'GET', body: null, redirect: 'follow' });
+      let rawUrl = await resolveRawContentUrl('Large Files.json');
+      let resp = await fetch(rawUrl, { method: 'GET', body: null, redirect: 'follow' });
 
       if (!resp.ok) {
         resp.body?.cancel().catch(() => {});
         return [];
       }
 
-      const data = await resp.json();
-      const records = Array.isArray(data) ? data : [];
+      let data = await resp.json();
+      let records = Array.isArray(data) ? data : [];
       manifestCache = { expiresAt: Date.now() + MANIFEST_CACHE_TTL_MS, records };
       return records;
     } catch {
@@ -246,15 +246,15 @@ async function getLargeFilesManifest() {
 }
 
 function findLargeFileRecord(records, idQuery) {
-  const normId = normalizeRelPath(idQuery);
+  let normId = normalizeRelPath(idQuery);
 
   return records.find((rec) => {
     if (!rec || typeof rec.original_file !== 'string') return false;
-    const origNorm = normalizeRelPath(rec.original_file);
-    const origBase = path.basename(origNorm);
-    const origExt = path.extname(origBase);
-    const origStem = origExt ? origBase.slice(0, -origExt.length) : origBase;
-    const origNoExt = origExt ? origNorm.slice(0, -origExt.length) : origNorm;
+    let origNorm = normalizeRelPath(rec.original_file);
+    let origBase = path.basename(origNorm);
+    let origExt = path.extname(origBase);
+    let origStem = origExt ? origBase.slice(0, -origExt.length) : origBase;
+    let origNoExt = origExt ? origNorm.slice(0, -origExt.length) : origNorm;
 
     return (
       origNorm === normId ||
@@ -271,23 +271,23 @@ function findLargeFileRecord(records, idQuery) {
  * 2) Otherwise, treats $id as exact repo file path (<99MB single file), checks size, and streams directly.
  */
 async function resolveVideoById(rawId) {
-  const idQuery = normalizeRelPath(rawId);
+  let idQuery = normalizeRelPath(rawId);
   if (!idQuery || idQuery.includes('..')) {
     return null;
   }
 
-  const records = await getLargeFilesManifest();
-  const largeRec = findLargeFileRecord(records, idQuery);
+  let records = await getLargeFilesManifest();
+  let largeRec = findLargeFileRecord(records, idQuery);
 
   if (largeRec && Array.isArray(largeRec.parts) && largeRec.parts.length > 0) {
-    const sortedParts = [...largeRec.parts]
+    let sortedParts = [...largeRec.parts]
       .filter((p) => p && typeof p.file === 'string' && Number(p.size_bytes) > 0)
       .sort((a, b) => Number(a.part || 0) - Number(b.part || 0));
 
     let cursor = 0;
-    const chunks = sortedParts.map((part) => {
-      const size = Number(part.size_bytes);
-      const chunk = {
+    let chunks = sortedParts.map((part) => {
+      let size = Number(part.size_bytes);
+      let chunk = {
         repoPath: normalizeRelPath(part.file),
         startOffset: cursor,
         endOffset: cursor + size - 1,
@@ -300,7 +300,7 @@ async function resolveVideoById(rawId) {
     // Warm rawcontent tokens for all parts in the background
     prefetchAllPartTokens(chunks.map((c) => c.repoPath));
 
-    const totalSize = Number(largeRec.original_size_bytes) || cursor;
+    let totalSize = Number(largeRec.original_size_bytes) || cursor;
     return {
       totalSize,
       mimeType: getMimeType(largeRec.original_file),
@@ -309,7 +309,7 @@ async function resolveVideoById(rawId) {
   }
 
   // Not in Large Files.json -> try exact file path in GitHub repo (<99MB single file)
-  const totalSize = await getRemoteFileSize(idQuery);
+  let totalSize = await getRemoteFileSize(idQuery);
   if (!Number.isFinite(totalSize) || totalSize <= 0 || totalSize > MAX_SINGLE_FILE_BYTES) {
     return null;
   }
@@ -329,17 +329,17 @@ async function resolveVideoById(rawId) {
 }
 
 function parseRangeHeader(rangeHeader, fileSize) {
-  const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+  let match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
   if (!match) return { error: 'malformed' };
 
-  const [, startStr, endStr] = match;
+  let [, startStr, endStr] = match;
   if (startStr === '' && endStr === '') return { error: 'malformed' };
 
   let start;
   let end;
 
   if (startStr === '') {
-    const suffixLength = Number(endStr);
+    let suffixLength = Number(endStr);
     if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) {
       return { error: 'unsatisfiable' };
     }
@@ -364,7 +364,7 @@ function parseRangeHeader(rangeHeader, fileSize) {
 }
 
 async function streamVideoRange(chunks, rangeStart, rangeEnd, res) {
-  const overlapping = chunks.filter(
+  let overlapping = chunks.filter(
     (c) => c.endOffset >= rangeStart && c.startOffset <= rangeEnd
   );
 
@@ -374,18 +374,18 @@ async function streamVideoRange(chunks, rangeStart, rangeEnd, res) {
   });
 
   try {
-    for (const chunk of overlapping) {
+    for (let chunk of overlapping) {
       if (aborted) return;
 
-      const localStart = Math.max(rangeStart, chunk.startOffset) - chunk.startOffset;
-      const localEnd = Math.min(rangeEnd, chunk.endOffset) - chunk.startOffset;
+      let localStart = Math.max(rangeStart, chunk.startOffset) - chunk.startOffset;
+      let localEnd = Math.min(rangeEnd, chunk.endOffset) - chunk.startOffset;
 
-      const upstream = await fetchFromRawUrl(chunk.repoPath, localStart, localEnd);
+      let upstream = await fetchFromRawUrl(chunk.repoPath, localStart, localEnd);
       if (!upstream.body) {
         throw new Error(`Empty response body for ${chunk.repoPath}`);
       }
 
-      const nodeStream = Readable.fromWeb(upstream.body);
+      let nodeStream = Readable.fromWeb(upstream.body);
       await new Promise((resolve, reject) => {
         nodeStream.on('error', reject);
         res.on('error', reject);
@@ -407,15 +407,15 @@ async function streamVideoRange(chunks, rangeStart, rangeEnd, res) {
   }
 }
 
-const server = http.createServer(async (req, res) => {
+let server = http.createServer(async (req, res) => {
   if (!req.url || (req.method !== 'GET' && req.method !== 'HEAD')) {
     res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Method Not Allowed');
     return;
   }
 
-  const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  const prefix = '/__videos__/';
+  let parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  let prefix = '/__videos__/';
 
   if (!parsedUrl.pathname.startsWith(prefix)) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -423,7 +423,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const rawId = parsedUrl.pathname.slice(prefix.length);
+  let rawId = parsedUrl.pathname.slice(prefix.length);
 
   let resolved;
   try {
@@ -440,11 +440,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const { totalSize, mimeType, chunks } = resolved;
-  const rangeHeader = req.headers.range;
+  let { totalSize, mimeType, chunks } = resolved;
+  let rangeHeader = req.headers.range;
 
   if (rangeHeader) {
-    const parsedRange = parseRangeHeader(rangeHeader, totalSize);
+    let parsedRange = parseRangeHeader(rangeHeader, totalSize);
 
     if (parsedRange.error === 'unsatisfiable') {
       res.writeHead(416, {
@@ -455,8 +455,8 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const { start, end } = parsedRange.error ? { start: 0, end: totalSize - 1 } : parsedRange;
-    const chunkLength = end - start + 1;
+    let { start, end } = parsedRange.error ? { start: 0, end: totalSize - 1 } : parsedRange;
+    let chunkLength = end - start + 1;
 
     res.writeHead(206, {
       'Content-Range': `bytes ${start}-${end}/${totalSize}`,

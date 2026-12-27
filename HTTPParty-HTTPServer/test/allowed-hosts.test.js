@@ -1,7 +1,7 @@
-const test = require('tap').test
-const path = require('path')
-const httpServer = require('../lib/http-server')
-const request = require('request');
+let test = require('tap').test
+let path = require('path')
+let httpServer = require('../lib/http-server')
+let request = require('request');
 
 // Prevent errors from being swallowed
 process.on('uncaughtException', console.error)
@@ -9,15 +9,15 @@ process.on('uncaughtException', console.error)
 test('allowed hosts functionality', (t) => {
     t.plan(4);
     new Promise((resolve) => {
-        const server = httpServer.createServer({
+        let server = httpServer.createServer({
             root: path.join(__dirname, 'fixtures'),
             allowedHosts: ['localhost'],
         })
 
         server.listen(0, async () => {
             console.log('server listening on port', server.address().port)
-            const port = server.address().port
-            const url = `http://localhost:${port}`
+            let port = server.address().port
+            let url = `http://localhost:${port}`
 
             try {
                 await new Promise((resolve, reject) => {

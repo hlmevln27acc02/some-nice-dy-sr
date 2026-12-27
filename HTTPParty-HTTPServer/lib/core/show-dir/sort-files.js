@@ -1,16 +1,16 @@
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
+let fs = require('fs');
+let path = require('path');
 
 module.exports = function sortByIsDirectory(dir, paths, cb) {
   // take the listing file names in `dir`
   // returns directory and file array, each entry is
   // of the array a [name, stat] tuple
   let pending = paths.length;
-  const errs = [];
-  const dirs = [];
-  const files = [];
+  let errs = [];
+  let dirs = [];
+  let files = [];
 
   if (!pending) {
     cb(errs, dirs, files);

@@ -1,18 +1,18 @@
-const test = require('tap').test
-const path = require('path')
-const fs = require('fs')
-const request = require('request')
-const httpServer = require('../lib/http-server')
-const promisify = require('util').promisify
+let test = require('tap').test
+let path = require('path')
+let fs = require('fs')
+let request = require('request')
+let httpServer = require('../lib/http-server')
+let promisify = require('util').promisify
 
-const requestAsync = promisify(request)
-const fsReadFile = promisify(fs.readFile)
+let requestAsync = promisify(request)
+let fsReadFile = promisify(fs.readFile)
 
 // Prevent errors from being swallowed
 process.on('uncaughtException', console.error)
 
-const root = path.join(__dirname, 'fixtures', 'root')
-const httpsOpts = {
+let root = path.join(__dirname, 'fixtures', 'root')
+let httpsOpts = {
   key: path.join(__dirname, 'fixtures', 'https', 'agent2-key.pem'),
   cert: path.join(__dirname, 'fixtures', 'https', 'agent2-cert.pem')
 }
@@ -22,7 +22,7 @@ const httpsOpts = {
 // Promise test groups complete.
 test('proxy options', (t) => {
   new Promise((resolve) => {
-    const server = httpServer.createServer({
+    let server = httpServer.createServer({
       root,
       robots: true,
       headers: {
@@ -36,11 +36,11 @@ test('proxy options', (t) => {
       gzip: true
     })
     server.listen(0, async () => {
-      const port = server.address().port;
+      let port = server.address().port;
       try {
 
         // Another server proxies to the main server
-        const proxyServer = httpServer.createServer({
+        let proxyServer = httpServer.createServer({
           proxy: `http://localhost:${port}`,
           root: path.join(__dirname, 'fixtures'),
           tls: true,
@@ -52,7 +52,7 @@ test('proxy options', (t) => {
 
         await new Promise((resolve) => {
           proxyServer.listen(0, async () => {
-            const proxyPort = proxyServer.address().port;
+            let proxyPort = proxyServer.address().port;
             try {
               // Serve files from proxy root
               await requestAsync(`https://localhost:${proxyPort}/root/file`, { rejectUnauthorized: false }).then(async (res) => {
@@ -60,7 +60,7 @@ test('proxy options', (t) => {
                 t.equal(res.statusCode, 200)
 
                 // File content matches
-                const fileData = await fsReadFile(path.join(root, 'file'), 'utf8')
+                let fileData = await fsReadFile(path.join(root, 'file'), 'utf8')
                 t.equal(res.body.trim(), fileData.trim(), 'proxied root file content matches')
               }).catch(err => t.fail(err.toString()))
 
@@ -70,7 +70,7 @@ test('proxy options', (t) => {
                 t.equal(res.statusCode, 200)
 
                 // File content matches
-                const fileData = await fsReadFile(path.join(root, 'file'), 'utf8')
+                let fileData = await fsReadFile(path.join(root, 'file'), 'utf8')
                 t.equal(res.body.trim(), fileData.trim(), 'proxy fallback root file content matches')
               }).catch(err => t.fail(err.toString()))
             } catch (err) {

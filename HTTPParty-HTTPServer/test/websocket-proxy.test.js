@@ -1,8 +1,8 @@
-const test = require('tap').test
-const path = require('path')
-const http = require('http')
-const httpServer = require('../lib/http-server')
-const WebSocket = require('ws')
+let test = require('tap').test
+let path = require('path')
+let http = require('http')
+let httpServer = require('../lib/http-server')
+let WebSocket = require('ws')
 
 // Prevent errors from being swallowed
 process.on('uncaughtException', console.error)
@@ -10,8 +10,8 @@ process.on('uncaughtException', console.error)
 test('websocket proxy functionality', (t) => {
     new Promise((resolve) => {
         // Create a target server that will handle websocket connections
-        const targetServer = http.createServer()
-        const targetWss = new WebSocket.Server({ server: targetServer })
+        let targetServer = http.createServer()
+        let targetWss = new WebSocket.Server({ server: targetServer })
 
         targetWss.on('connection', (ws) => {
             ws.on('message', (message) => {
@@ -21,19 +21,19 @@ test('websocket proxy functionality', (t) => {
         })
 
         targetServer.listen(0, () => {
-            const targetPort = targetServer.address().port
-            const targetUrl = `http://localhost:${targetPort}`
+            let targetPort = targetServer.address().port
+            let targetUrl = `http://localhost:${targetPort}`
 
             // Create http-server with websocket proxy enabled
-            const proxyServer = httpServer.createServer({
+            let proxyServer = httpServer.createServer({
                 proxy: targetUrl,
                 websocket: true,
                 root: path.join(__dirname, 'fixtures')
             })
 
             proxyServer.listen(0, async () => {
-                const proxyPort = proxyServer.server.address().port
-                const proxyUrl = `http://localhost:${proxyPort}`
+                let proxyPort = proxyServer.server.address().port
+                let proxyUrl = `http://localhost:${proxyPort}`
 
                 try {
                     // Test 1: Verify websocket proxy is enabled when both proxy and websocket options are set
@@ -41,7 +41,7 @@ test('websocket proxy functionality', (t) => {
 
                     // Test 2: Test websocket connection through proxy
                     await new Promise((resolve, reject) => {
-                        const ws = new WebSocket(`ws://localhost:${proxyPort}`)
+                        let ws = new WebSocket(`ws://localhost:${proxyPort}`)
 
                         ws.on('open', () => {
                             t.pass('websocket connection should be established through proxy')
@@ -92,7 +92,7 @@ test('websocket proxy functionality', (t) => {
 test('websocket proxy without proxy configuration', (t) => {
     new Promise((resolve) => {
         // Create http-server with websocket enabled but no proxy
-        const server = httpServer.createServer({
+        let server = httpServer.createServer({
             websocket: true,
             root: path.join(__dirname, 'fixtures')
         })
@@ -120,8 +120,8 @@ test('websocket proxy without proxy configuration', (t) => {
 test('ensure websocket proxy is not enabled when \'websocket\' is not set', (t) => {
     new Promise((resolve) => {
         // Create a target server that will handle websocket connections
-        const targetServer = http.createServer()
-        const targetWss = new WebSocket.Server({ server: targetServer })
+        let targetServer = http.createServer()
+        let targetWss = new WebSocket.Server({ server: targetServer })
 
         targetWss.on('connection', (ws) => {
             ws.on('message', (message) => {
@@ -131,10 +131,10 @@ test('ensure websocket proxy is not enabled when \'websocket\' is not set', (t) 
         })
 
         targetServer.listen(0, () => {
-            const targetPort = targetServer.address().port
-            const targetUrl = `http://localhost:${targetPort}`
+            let targetPort = targetServer.address().port
+            let targetUrl = `http://localhost:${targetPort}`
 
-            const proxyServer = httpServer.createServer({
+            let proxyServer = httpServer.createServer({
                 proxy: targetUrl,
                 root: path.join(__dirname, 'fixtures')
             })
@@ -159,14 +159,14 @@ test('ensure websocket proxy is not enabled when \'websocket\' is not set', (t) 
 test('websocket proxy error handling', (t) => {
     new Promise((resolve) => {
         // Create http-server with invalid proxy target
-        const proxyServer = httpServer.createServer({
+        let proxyServer = httpServer.createServer({
             proxy: 'http://localhost:99999', // Invalid port
             websocket: true,
             root: path.join(__dirname, 'fixtures')
         })
 
         proxyServer.listen(0, async () => {
-            const proxyPort = proxyServer.server.address().port
+            let proxyPort = proxyServer.server.address().port
 
             try {
                 // Test: Verify websocket proxy handles connection errors gracefully
@@ -174,7 +174,7 @@ test('websocket proxy error handling', (t) => {
 
                 // Test websocket connection to invalid proxy target
                 await new Promise((resolve, reject) => {
-                    const ws = new WebSocket(`ws://localhost:${proxyPort}`)
+                    let ws = new WebSocket(`ws://localhost:${proxyPort}`)
 
                     ws.on('open', () => {
                         t.fail('websocket should not connect to invalid proxy target')

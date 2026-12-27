@@ -170,7 +170,7 @@ module.exports = function createMiddleware(_dir, _options) {
 
   return function middleware(req, res, next) {
     // Figure out the path for the file from the given url
-    const parsed = url.parse(req.url);
+    let parsed = url.parse(req.url);
     let pathname = null;
     let file = null;
     let gzippedFile = null;
@@ -224,17 +224,17 @@ module.exports = function createMiddleware(_dir, _options) {
     function serve(stat) {
       // Do a MIME lookup, fall back to octet-stream and handle gzip
       // and brotli special case.
-      const defaultType = opts.contentType || 'application/octet-stream';
+      let defaultType = opts.contentType || 'application/octet-stream';
       let contentType = mime.lookup(file, defaultType);
-      const range = (req.headers && req.headers.range);
-      const lastModified = (new Date(stat.mtime)).toUTCString();
-      const etag = generateEtag(stat, opts.weakEtags);
+      let range = (req.headers && req.headers.range);
+      let lastModified = (new Date(stat.mtime)).toUTCString();
+      let etag = generateEtag(stat, opts.weakEtags);
       let cacheControl = opts.cache;
       let stream = null;
       if (contentType && isTextFile(contentType)) {
         if (stat.size < buffer.constants.MAX_LENGTH) {
-          const bytes = fs.readFileSync(file);
-          const sniffedEncoding = htmlEncodingSniffer(bytes, {
+          let bytes = fs.readFileSync(file);
+          let sniffedEncoding = htmlEncodingSniffer(bytes, {
             defaultEncoding: 'UTF-8'
           });
           contentType += `; charset=${sniffedEncoding}`;
@@ -263,16 +263,16 @@ module.exports = function createMiddleware(_dir, _options) {
       }
 
       if (range) {
-        const total = stat.size;
-        const parts = range.trim().replace(/bytes=/, '').split('-');
-        const partialstart = parts[0];
-        const partialend = parts[1];
-        const start = parseInt(partialstart, 10);
-        const end = Math.min(
+        let total = stat.size;
+        let parts = range.trim().replace(/bytes=/, '').split('-');
+        let partialstart = parts[0];
+        let partialend = parts[1];
+        let start = parseInt(partialstart, 10);
+        let end = Math.min(
           total - 1,
           partialend ? parseInt(partialend, 10) : total - 1
         );
-        const chunksize = (end - start) + 1;
+        let chunksize = (end - start) + 1;
         let fstream = null;
 
         if (start > end || isNaN(start) || isNaN(end)) {
@@ -355,7 +355,7 @@ module.exports = function createMiddleware(_dir, _options) {
     function statFile() {
       try {
         statWithAccess(file, (err, stat) => {
-          const effectively404 =
+          let effectively404 =
             (err && (err.code === 'ENOENT' || err.code === 'ENOTDIR')) ||
             (!stat || !stat.readable);
             
@@ -378,8 +378,8 @@ module.exports = function createMiddleware(_dir, _options) {
               return;
             } else {
               // Try to serve default ./404.html
-              const rawUrl = (opts.handleError ? `/${path.join(opts.baseDir, `404.${opts.defaultExt}`)}` : req.url);
-              const encodedUrl = ensureUriEncoded(rawUrl);
+              let rawUrl = (opts.handleError ? `/${path.join(opts.baseDir, `404.${opts.defaultExt}`)}` : req.url);
+              let encodedUrl = ensureUriEncoded(rawUrl);
               middleware({
                 url: encodedUrl,
                 headers: req.headers,
@@ -398,7 +398,7 @@ module.exports = function createMiddleware(_dir, _options) {
             // 302 to / if necessary
             if (!pathname.match(/\/$/)) {
               res.statusCode = 302;
-              const q = parsed.query ? `?${parsed.query}` : '';
+              let q = parsed.query ? `?${parsed.query}` : '';
               res.setHeader(
                 'location',
                 ensureUriEncoded(`${parsed.pathname}/${q}`)
@@ -484,8 +484,8 @@ module.exports = function createMiddleware(_dir, _options) {
       }
     }
 
-    const shouldTryBrotli = opts.brotli && shouldCompressBrotli(req);
-    const shouldTryGzip = opts.gzip && shouldCompressGzip(req);
+    let shouldTryBrotli = opts.brotli && shouldCompressBrotli(req);
+    let shouldTryGzip = opts.gzip && shouldCompressGzip(req);
     // always try brotli first, next try gzip, finally serve without compression
     if (shouldTryBrotli) {
       tryServeWithBrotli(shouldTryGzip);

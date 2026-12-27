@@ -1,9 +1,9 @@
-const request = require('request');
+let request = require('request');
 
 module.exports = (t, server, path, check) => {
   server.listen(() => {
-    const port = server.address().port;
-    const uri = `http://localhost:${port}/${path}`;
+    let port = server.address().port;
+    let uri = `http://localhost:${port}/${path}`;
 
     request.get({ uri }, (err, res) => {
       t.error(err);

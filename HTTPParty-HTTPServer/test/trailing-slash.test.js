@@ -1,13 +1,13 @@
 'use strict';
 
-const test = require('tap').test;
-const ecstatic = require('../lib/core');
-const http = require('http');
-const request = require('request');
+let test = require('tap').test;
+let ecstatic = require('../lib/core');
+let http = require('http');
+let request = require('request');
 
 test('should not add trailing slash when showDir and autoIndex are off', (t) => {
   t.plan(3);
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({
       root: `${__dirname}/public`,
       autoIndex: false,
@@ -16,7 +16,7 @@ test('should not add trailing slash when showDir and autoIndex are off', (t) => 
   );
   t.on('end', () => { server.close(); });
   server.listen(0, () => {
-    const port = server.address().port;
+    let port = server.address().port;
     request.get(`http://localhost:${port}/subdir`, (err, res) => {
       t.error(err);
       t.equal(res.statusCode, 404);

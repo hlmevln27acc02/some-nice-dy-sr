@@ -1,16 +1,16 @@
 'use strict';
 
-const test = require('tap').test;
-const ecstatic = require('../lib/core');
-const http = require('http');
-const request = require('request');
+let test = require('tap').test;
+let ecstatic = require('../lib/core');
+let http = require('http');
+let request = require('request');
 
-const root = `${__dirname}/public`;
+let root = `${__dirname}/public`;
 
 test('--force-content-encoding flag: .br files served without Content-Encoding header when flag not set', (t) => {
   t.plan(3);
 
-  const server = http.createServer(ecstatic({
+  let server = http.createServer(ecstatic({
     root,
     brotli: true,
     autoIndex: true,
@@ -18,8 +18,8 @@ test('--force-content-encoding flag: .br files served without Content-Encoding h
   }));
 
   server.listen(() => {
-    const port = server.address().port;
-    const options = {
+    let port = server.address().port;
+    let options = {
       uri: `http://localhost:${port}/brotli/index.html.br`,
       headers: {
         'accept-encoding': 'gzip, deflate, br'
@@ -41,7 +41,7 @@ test('--force-content-encoding flag: .br files served without Content-Encoding h
 test('--force-content-encoding flag: .br files served with Content-Encoding header when flag is set', (t) => {
   t.plan(3);
 
-  const server = http.createServer(ecstatic({
+  let server = http.createServer(ecstatic({
     root,
     brotli: true,
     autoIndex: true,
@@ -49,8 +49,8 @@ test('--force-content-encoding flag: .br files served with Content-Encoding head
   }));
 
   server.listen(() => {
-    const port = server.address().port;
-    const options = {
+    let port = server.address().port;
+    let options = {
       uri: `http://localhost:${port}/brotli/index.html.br`,
       headers: {
         'accept-encoding': 'gzip, deflate, br'
@@ -72,7 +72,7 @@ test('--force-content-encoding flag: .br files served with Content-Encoding head
 test('--force-content-encoding flag: regular files served with Content-Encoding header when flag is set', (t) => {
   t.plan(3);
 
-  const server = http.createServer(ecstatic({
+  let server = http.createServer(ecstatic({
     root,
     brotli: true,
     autoIndex: true,
@@ -80,8 +80,8 @@ test('--force-content-encoding flag: regular files served with Content-Encoding 
   }));
 
   server.listen(() => {
-    const port = server.address().port;
-    const options = {
+    let port = server.address().port;
+    let options = {
       uri: `http://localhost:${port}/brotli/index.html`,
       headers: {
         'accept-encoding': 'gzip, deflate, br'

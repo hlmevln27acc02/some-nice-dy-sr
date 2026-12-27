@@ -1,21 +1,21 @@
 'use strict';
 
-const test = require('tap').test;
-const http = require('http');
-const ecstatic = require('../lib/core');
-const request = require('request');
-const showDir = require('../lib/core/show-dir');
+let test = require('tap').test;
+let http = require('http');
+let ecstatic = require('../lib/core');
+let request = require('request');
+let showDir = require('../lib/core/show-dir');
 
-const root = `${__dirname}/public/dir-overrides-404`;
+let root = `${__dirname}/public/dir-overrides-404`;
 
 test('server should display directory if -d and --dir-overrides--404 flags are specified', (t) => {
     // require('portfinder').getPort((err, port) => {
     try {
-        const server = http.createServer(ecstatic({root, showDir: true, dirOverrides404: true}));
+        let server = http.createServer(ecstatic({root, showDir: true, dirOverrides404: true}));
         // t.plan(2);
         // t.on('end', () => { server.close(); });
         server.listen(0, () => {
-            const port = server.address().port;
+            let port = server.address().port;
             request.get(`http://localhost:${port}/directory/`, (err, res, body) => {
                 if(err) {
                     t.error(err);
@@ -39,11 +39,11 @@ test('server should display directory if -d and --dir-overrides--404 flags are s
 
 test('server should display 404.html if -d flag is specified but not --dir-overrides-404', (t) => {
     try {
-        const server = http.createServer(ecstatic({root, showDir: true, dirOverrides404: false}));
+        let server = http.createServer(ecstatic({root, showDir: true, dirOverrides404: false}));
         // t.plan(2);
         // t.on('end', () => { server.close(); });
         server.listen(0, () => {
-            const port = server.address().port;
+            let port = server.address().port;
             request.get(`http://localhost:${port}/directory/`, (err, res, body) => {
                 if(err) {
                     t.error(err);

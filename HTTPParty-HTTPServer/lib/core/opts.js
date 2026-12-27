@@ -1,6 +1,6 @@
 'use strict';
 
-const aliases = require('./aliases.json');
+let aliases = require('./aliases.json');
 
 
 /**
@@ -35,7 +35,7 @@ const aliases = require('./aliases.json');
 */
 module.exports = (opts) => {
   /** @type {ParsedOptions} */
-  const options = {
+  let options = {
     autoIndex: true,
     showDir: true,
     dirOverrides404: false,
@@ -80,7 +80,7 @@ module.exports = (opts) => {
   function setHeader(str) {
     validateNoCRLF(str);
 
-    const m = /^(.+?)\s*:\s*(.*)$/.exec(str);
+    let m = /^(.+?)\s*:\s*(.*)$/.exec(str);
     if (!m) {
       addHeader(str, true);  // Use addHeader instead of direct assignment
     } else {

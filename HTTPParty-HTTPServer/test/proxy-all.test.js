@@ -1,21 +1,21 @@
 'use strict';
 
-const http = require('http');
-const test = require('tap').test;
-const path = require('path');
-const fs = require('fs');
-const request = require('request');
-const { promisify } = require('util');
+let http = require('http');
+let test = require('tap').test;
+let path = require('path');
+let fs = require('fs');
+let request = require('request');
+let { promisify } = require('util');
 
-const httpServer = require('../lib/http-server');
+let httpServer = require('../lib/http-server');
 
-const requestAsync = promisify(request);
-const REQUEST_TIMEOUT = 5000;
+let requestAsync = promisify(request);
+let REQUEST_TIMEOUT = 5000;
 
 function listen(server) {
   return new Promise((resolve, reject) => {
-    const underlying = server.server || server;
-    const onError = (err) => {
+    let underlying = server.server || server;
+    let onError = (err) => {
       underlying.removeListener('error', onError);
       reject(err);
     };
@@ -41,11 +41,11 @@ test('proxyAll requires a proxy target', (t) => {
 test('proxyAll routes every request through the proxy target', async (t) => {
   t.plan(4);
 
-  const localRoot = path.join(__dirname, 'fixtures', 'proxy-all-local');
-  const remoteContent = fs.readFileSync(path.join(__dirname, 'fixtures', 'root', 'file'), 'utf8').trim();
-  const localContent = fs.readFileSync(path.join(localRoot, 'file'), 'utf8').trim();
+  let localRoot = path.join(__dirname, 'fixtures', 'proxy-all-local');
+  let remoteContent = fs.readFileSync(path.join(__dirname, 'fixtures', 'root', 'file'), 'utf8').trim();
+  let localContent = fs.readFileSync(path.join(localRoot, 'file'), 'utf8').trim();
 
-  const remoteServer = http.createServer((req, res) => {
+  let remoteServer = http.createServer((req, res) => {
     if (req.url === '/file') {
       res.writeHead(200, { 'Content-Type': 'text/plain' });
       res.end(remoteContent);
@@ -55,25 +55,25 @@ test('proxyAll routes every request through the proxy target', async (t) => {
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('File not found. :(');
   });
-  const remotePort = await listen(remoteServer);
+  let remotePort = await listen(remoteServer);
 
-  const proxyServer = httpServer.createServer({
+  let proxyServer = httpServer.createServer({
     root: localRoot,
     proxy: `http://localhost:${remotePort}`,
     proxyAll: true
   });
-  const proxyPort = await listen(proxyServer);
+  let proxyPort = await listen(proxyServer);
 
   t.teardown(() => {
     proxyServer.close();
     remoteServer.close();
   });
 
-  const proxied = await requestWithTimeout(`http://localhost:${proxyPort}/file`);
+  let proxied = await requestWithTimeout(`http://localhost:${proxyPort}/file`);
   t.equal(proxied.body.trim(), remoteContent, 'response matches proxy target');
   t.notSame(proxied.body.trim(), localContent, 'local files are ignored when proxyAll is set');
 
-  const missing = await requestWithTimeout(`http://localhost:${proxyPort}/does-not-exist`);
+  let missing = await requestWithTimeout(`http://localhost:${proxyPort}/does-not-exist`);
   t.equal(missing.statusCode, 404, 'status code comes from proxy target');
   t.match(missing.body, /file not found/i, 'body matches proxy response');
 });

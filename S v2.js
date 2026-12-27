@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 
-const PORT = process.env.PORT || 3000;
-const ROOT_DIR = path.resolve(process.cwd());
-const LARGE_FILES_MANIFEST = path.join(ROOT_DIR, 'Large Files.json');
+let PORT = process.env.PORT || 3000;
+let ROOT_DIR = path.resolve(process.cwd());
+let LARGE_FILES_MANIFEST = path.join(ROOT_DIR, 'Large Files.json');
 
-const MIME_TYPES = {
+let MIME_TYPES = {
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.ogg': 'video/ogg',
@@ -19,12 +19,12 @@ const MIME_TYPES = {
 };
 
 function getMimeType(filePath) {
-  const ext = path.extname(filePath).toLowerCase();
+  let ext = path.extname(filePath).toLowerCase();
   return MIME_TYPES[ext] || 'application/octet-stream';
 }
 
 function isInsideRoot(realRoot, candidateRealPath) {
-  const rootWithSep = realRoot.endsWith(path.sep) ? realRoot : realRoot + path.sep;
+  let rootWithSep = realRoot.endsWith(path.sep) ? realRoot : realRoot + path.sep;
   return candidateRealPath === realRoot || candidateRealPath.startsWith(rootWithSep);
 }
 
@@ -43,18 +43,18 @@ async function resolveSafeSingleFile(rawSubpath) {
     return null;
   }
 
-  const normalizedRel = decoded.replace(/\\/g, '/').replace(/^\/+/, '');
-  const candidatePath = path.resolve(ROOT_DIR, normalizedRel);
+  let normalizedRel = decoded.replace(/\\/g, '/').replace(/^\/+/, '');
+  let candidatePath = path.resolve(ROOT_DIR, normalizedRel);
 
   try {
-    const realRoot = await fsp.realpath(ROOT_DIR);
-    const realTarget = await fsp.realpath(candidatePath);
+    let realRoot = await fsp.realpath(ROOT_DIR);
+    let realTarget = await fsp.realpath(candidatePath);
 
     if (!isInsideRoot(realRoot, realTarget) || realTarget === realRoot) {
       return null;
     }
 
-    const stat = await fsp.stat(realTarget);
+    let stat = await fsp.stat(realTarget);
     if (!stat.isFile()) {
       return null;
     }
@@ -71,8 +71,8 @@ async function resolveSafeSingleFile(rawSubpath) {
 
 async function readManifestRecords() {
   try {
-    const raw = await fsp.readFile(LARGE_FILES_MANIFEST, 'utf8');
-    const parsed = JSON.parse(raw);
+    let raw = await fsp.readFile(LARGE_FILES_MANIFEST, 'utf8');
+    let parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
@@ -84,17 +84,17 @@ function normalizeRelPath(p) {
 }
 
 async function buildChunkVirtualFile(filePaths, realRoot) {
-  const chunks = [];
+  let chunks = [];
   let cursor = 0;
 
-  for (const rawFile of filePaths) {
-    const absCandidate = path.resolve(ROOT_DIR, normalizeRelPath(rawFile));
-    const realPart = await fsp.realpath(absCandidate);
+  for (let rawFile of filePaths) {
+    let absCandidate = path.resolve(ROOT_DIR, normalizeRelPath(rawFile));
+    let realPart = await fsp.realpath(absCandidate);
     if (!isInsideRoot(realRoot, realPart)) {
       return null;
     }
 
-    const stat = await fsp.stat(realPart);
+    let stat = await fsp.stat(realPart);
     if (!stat.isFile() || stat.size <= 0) {
       return null;
     }
@@ -120,29 +120,29 @@ async function buildChunkVirtualFile(filePaths, realRoot) {
 }
 
 async function findChunksOnDisk(idQuery, realRoot) {
-  const normalizedId = normalizeRelPath(idQuery);
-  const idExt = path.extname(normalizedId);
-  const idWithoutExt = idExt ? normalizedId.slice(0, -idExt.length) : normalizedId;
+  let normalizedId = normalizeRelPath(idQuery);
+  let idExt = path.extname(normalizedId);
+  let idWithoutExt = idExt ? normalizedId.slice(0, -idExt.length) : normalizedId;
 
-  const matches = [];
+  let matches = [];
 
   async function walk(currentDir) {
-    const entries = await fsp.readdir(currentDir, { withFileTypes: true });
-    for (const entry of entries) {
+    let entries = await fsp.readdir(currentDir, { withFileTypes: true });
+    for (let entry of entries) {
       if (entry.name.startsWith('.')) continue;
-      const fullPath = path.join(currentDir, entry.name);
+      let fullPath = path.join(currentDir, entry.name);
       if (entry.isDirectory()) {
         await walk(fullPath);
       } else if (entry.isFile()) {
-        const relPath = normalizeRelPath(path.relative(ROOT_DIR, fullPath));
-        const m = /^(.*)_Part_(\d+)(\.[^.]+)?$/.exec(relPath);
+        let relPath = normalizeRelPath(path.relative(ROOT_DIR, fullPath));
+        let m = /^(.*)_Part_(\d+)(\.[^.]+)?$/.exec(relPath);
         if (!m) continue;
 
-        const [, baseStem, partStr, ext = ''] = m;
-        const partNum = Number(partStr);
-        const fullWithExt = `${baseStem}${ext}`;
+        let [, baseStem, partStr, ext = ''] = m;
+        let partNum = Number(partStr);
+        let fullWithExt = `${baseStem}${ext}`;
 
-        const isMatch =
+        let isMatch =
           fullWithExt === normalizedId ||
           baseStem === idWithoutExt ||
           path.basename(fullWithExt) === normalizedId ||
@@ -187,18 +187,18 @@ async function resolveChunkedVideoById(rawId) {
     return null;
   }
 
-  const realRoot = await fsp.realpath(ROOT_DIR);
-  const normalizedId = normalizeRelPath(decoded);
-  const records = await readManifestRecords();
+  let realRoot = await fsp.realpath(ROOT_DIR);
+  let normalizedId = normalizeRelPath(decoded);
+  let records = await readManifestRecords();
 
   // 1. Look up in "Large Files.json" by original_file, basename, or stem
-  const matchedRecord = records.find((rec) => {
+  let matchedRecord = records.find((rec) => {
     if (!rec || typeof rec.original_file !== 'string') return false;
-    const origNorm = normalizeRelPath(rec.original_file);
-    const origBase = path.basename(origNorm);
-    const origExt = path.extname(origBase);
-    const origStem = origExt ? origBase.slice(0, -origExt.length) : origBase;
-    const origPathNoExt = origExt ? origNorm.slice(0, -origExt.length) : origNorm;
+    let origNorm = normalizeRelPath(rec.original_file);
+    let origBase = path.basename(origNorm);
+    let origExt = path.extname(origBase);
+    let origStem = origExt ? origBase.slice(0, -origExt.length) : origBase;
+    let origPathNoExt = origExt ? origNorm.slice(0, -origExt.length) : origNorm;
 
     return (
       origNorm === normalizedId ||
@@ -209,12 +209,12 @@ async function resolveChunkedVideoById(rawId) {
   });
 
   if (matchedRecord && Array.isArray(matchedRecord.parts) && matchedRecord.parts.length > 0) {
-    const sortedParts = [...matchedRecord.parts]
+    let sortedParts = [...matchedRecord.parts]
       .filter((p) => p && typeof p.file === 'string')
       .sort((a, b) => Number(a.part || 0) - Number(b.part || 0));
 
     try {
-      const virtualFile = await buildChunkVirtualFile(
+      let virtualFile = await buildChunkVirtualFile(
         sortedParts.map((p) => p.file),
         realRoot
       );
@@ -231,12 +231,12 @@ async function resolveChunkedVideoById(rawId) {
 }
 
 function parseRangeHeader(rangeHeader, fileSize) {
-  const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+  let match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
   if (!match) {
     return { error: 'malformed' };
   }
 
-  const [, startStr, endStr] = match;
+  let [, startStr, endStr] = match;
   if (startStr === '' && endStr === '') {
     return { error: 'malformed' };
   }
@@ -245,7 +245,7 @@ function parseRangeHeader(rangeHeader, fileSize) {
   let end;
 
   if (startStr === '') {
-    const suffixLength = Number(endStr);
+    let suffixLength = Number(endStr);
     if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) {
       return { error: 'unsatisfiable' };
     }
@@ -273,7 +273,7 @@ function parseRangeHeader(rangeHeader, fileSize) {
  * Streams byte range [rangeStart, rangeEnd] across one or more ordered chunk files.
  */
 function streamVirtualRange(chunks, rangeStart, rangeEnd, res) {
-  const overlapping = chunks.filter(
+  let overlapping = chunks.filter(
     (chunk) => chunk.endOffset >= rangeStart && chunk.startOffset <= rangeEnd
   );
 
@@ -291,11 +291,11 @@ function streamVirtualRange(chunks, rangeStart, rangeEnd, res) {
       return;
     }
 
-    const chunk = overlapping[idx++];
-    const localStart = Math.max(rangeStart, chunk.startOffset) - chunk.startOffset;
-    const localEnd = Math.min(rangeEnd, chunk.endOffset) - chunk.startOffset;
+    let chunk = overlapping[idx++];
+    let localStart = Math.max(rangeStart, chunk.startOffset) - chunk.startOffset;
+    let localEnd = Math.min(rangeEnd, chunk.endOffset) - chunk.startOffset;
 
-    const stream = fs.createReadStream(chunk.filePath, {
+    let stream = fs.createReadStream(chunk.filePath, {
       start: localStart,
       end: localEnd,
     });
@@ -315,21 +315,21 @@ function streamVirtualRange(chunks, rangeStart, rangeEnd, res) {
   pipeNextChunk();
 }
 
-const server = http.createServer(async (req, res) => {
+let server = http.createServer(async (req, res) => {
   if (!req.url || (req.method !== 'GET' && req.method !== 'HEAD')) {
     res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Method Not Allowed');
     return;
   }
 
-  const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  let parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   let resolved = null;
 
   if (parsedUrl.pathname.startsWith('/_videos_/')) {
-    const rawId = parsedUrl.pathname.slice('/_videos_/'.length);
+    let rawId = parsedUrl.pathname.slice('/_videos_/'.length);
     resolved = await resolveChunkedVideoById(rawId);
   } else if (parsedUrl.pathname.startsWith('/video/')) {
-    const rawSubpath = parsedUrl.pathname.slice('/video/'.length);
+    let rawSubpath = parsedUrl.pathname.slice('/video/'.length);
     resolved = await resolveSafeSingleFile(rawSubpath);
   }
 
@@ -339,11 +339,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const { totalSize, mimeType, chunks } = resolved;
-  const rangeHeader = req.headers.range;
+  let { totalSize, mimeType, chunks } = resolved;
+  let rangeHeader = req.headers.range;
 
   if (rangeHeader) {
-    const parsedRange = parseRangeHeader(rangeHeader, totalSize);
+    let parsedRange = parseRangeHeader(rangeHeader, totalSize);
 
     if (parsedRange.error === 'unsatisfiable') {
       res.writeHead(416, {
@@ -354,8 +354,8 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const { start, end } = parsedRange.error ? { start: 0, end: totalSize - 1 } : parsedRange;
-    const chunkLength = end - start + 1;
+    let { start, end } = parsedRange.error ? { start: 0, end: totalSize - 1 } : parsedRange;
+    let chunkLength = end - start + 1;
 
     res.writeHead(206, {
       'Content-Range': `bytes ${start}-${end}/${totalSize}`,

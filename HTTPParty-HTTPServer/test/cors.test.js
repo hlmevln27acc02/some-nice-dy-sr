@@ -1,17 +1,17 @@
 'use strict';
 
-const test = require('tap').test;
-const server = require('../lib/core');
-const http = require('http');
-const path = require('path');
-const request = require('request');
+let test = require('tap').test;
+let server = require('../lib/core');
+let http = require('http');
+let path = require('path');
+let request = require('request');
 
-const root = path.join(__dirname, 'public');
+let root = path.join(__dirname, 'public');
 
 test('cors defaults to false', (t) => {
   t.plan(4);
 
-  const httpServer = http.createServer(
+  let httpServer = http.createServer(
     server({
       root,
       autoIndex: true,
@@ -20,8 +20,8 @@ test('cors defaults to false', (t) => {
   );
 
   httpServer.listen(() => {
-    const port = httpServer.address().port;
-    const uri = `http://localhost:${port}/subdir/index.html`;
+    let port = httpServer.address().port;
+    let uri = `http://localhost:${port}/subdir/index.html`;
 
     request.get({ uri }, (err, res) => {
       t.error(err);
@@ -38,7 +38,7 @@ test('cors defaults to false', (t) => {
 test('cors set to false', (t) => {
   t.plan(4);
 
-  const httpServer = http.createServer(
+  let httpServer = http.createServer(
     server({
       root,
       cors: false,
@@ -48,8 +48,8 @@ test('cors set to false', (t) => {
   );
 
   httpServer.listen(() => {
-    const port = httpServer.address().port;
-    const uri = `http://localhost:${port}/subdir/index.html`;
+    let port = httpServer.address().port;
+    let uri = `http://localhost:${port}/subdir/index.html`;
 
     request.get({ uri }, (err, res) => {
       t.error(err);
@@ -66,7 +66,7 @@ test('cors set to false', (t) => {
 test('cors set to true', (t) => {
   t.plan(4);
 
-  const httpServer = http.createServer(
+  let httpServer = http.createServer(
     server({
       root,
       cors: true,
@@ -76,8 +76,8 @@ test('cors set to true', (t) => {
   );
 
   httpServer.listen(() => {
-    const port = httpServer.address().port;
-    const uri = `http://localhost:${port}/subdir/index.html`;
+    let port = httpServer.address().port;
+    let uri = `http://localhost:${port}/subdir/index.html`;
     request.get({ uri }, (err, res) => {
       t.error(err);
       t.equal(res.statusCode, 200);
@@ -93,7 +93,7 @@ test('cors set to true', (t) => {
 test('CORS set to true', (t) => {
   t.plan(4);
 
-  const httpServer = http.createServer(
+  let httpServer = http.createServer(
     server({
       root,
       CORS: true,
@@ -103,8 +103,8 @@ test('CORS set to true', (t) => {
   );
 
   httpServer.listen(() => {
-    const port = httpServer.address().port;
-    const uri = `http://localhost:${port}/subdir/index.html`;
+    let port = httpServer.address().port;
+    let uri = `http://localhost:${port}/subdir/index.html`;
     request.get({ uri }, (err, res) => {
       t.error(err);
       t.equal(res.statusCode, 200);

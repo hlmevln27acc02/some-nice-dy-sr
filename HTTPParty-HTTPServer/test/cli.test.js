@@ -2,14 +2,14 @@
 
 /* this test suit is incomplete  2015-12-18 */
 
-const test = require('tap').test;
-const request = require('request');
-const spawn = require('child_process').spawn;
-const path = require('path');
-const portfinder = require('portfinder');
-const httpServer = require('../lib/http-server');
+let test = require('tap').test;
+let request = require('request');
+let spawn = require('child_process').spawn;
+let path = require('path');
+let portfinder = require('portfinder');
+let httpServer = require('../lib/http-server');
 
-const node = process.execPath;
+let node = process.execPath;
 
 function startServer(args) {
   return spawn(node, [require.resolve('../bin/http-server')].concat(args));
@@ -20,7 +20,7 @@ function checkServerIsRunning(url, msg, t, _cb) {
     return;
   }
   t.pass('http-server started');
-  const cb = _cb || (() => {});
+  let cb = _cb || (() => {});
 
   request(url, (err, res) => {
     if (!err && res.statusCode !== 500) {
@@ -39,21 +39,21 @@ function tearDown(ps, t) {
   });
 }
 
-const getPort = () => new Promise((resolve, reject) => {
+let getPort = () => new Promise((resolve, reject) => {
   portfinder.getPort((err, port) => {
     if (err) reject(err);
     resolve(port);
   });
 });
 
-const stripAnsi = (str) => str.replace(/\u001b\[[0-9;]*m/g, '');
+let stripAnsi = (str) => str.replace(/\u001b\[[0-9;]*m/g, '');
 
 test('setting port via cli - custom port', (t) => {
   t.plan(2);
 
   getPort().then((port) => {
-    const options = ['.', '--port', port];
-    const server = startServer(options);
+    let options = ['.', '--port', port];
+    let server = startServer(options);
 
     tearDown(server, t);
 
@@ -67,10 +67,10 @@ test('setting mimeTypes via cli - .types file', (t) => {
   t.plan(4);
 
   getPort().then((port) => {
-    const root = path.resolve(__dirname, 'public/');
-    const pathMimetypeFile = path.resolve(__dirname, 'fixtures/custom_mime_type.types');
-    const options = [root, '--port', port, '--mimetypes', pathMimetypeFile];
-    const server = startServer(options);
+    let root = path.resolve(__dirname, 'public/');
+    let pathMimetypeFile = path.resolve(__dirname, 'fixtures/custom_mime_type.types');
+    let options = [root, '--port', port, '--mimetypes', pathMimetypeFile];
+    let server = startServer(options);
 
     tearDown(server, t);
 
@@ -87,10 +87,10 @@ test('setting mimeTypes via cli - directly', (t) => {
   t.plan(4);
 
   getPort().then((port) => {
-    const root = path.resolve(__dirname, 'public/');
-    const mimeType = ['--mimetypes', '{ "application/x-my-type": ["opml"] }'];
-    const options = [root, '--port', port].concat(mimeType);
-    const server = startServer(options);
+    let root = path.resolve(__dirname, 'public/');
+    let mimeType = ['--mimetypes', '{ "application/x-my-type": ["opml"] }'];
+    let options = [root, '--port', port].concat(mimeType);
+    let server = startServer(options);
 
     // TODO: remove error handler
     tearDown(server, t);
@@ -107,8 +107,8 @@ test('setting mimeTypes via cli - directly', (t) => {
 test('--proxy requires you to specify a protocol', (t) => {
   t.plan(1);
   
-  const options = ['.', '--proxy', 'google.com'];
-  const server = startServer(options);
+  let options = ['.', '--proxy', 'google.com'];
+  let server = startServer(options);
 
   tearDown(server, t);
 
@@ -120,8 +120,8 @@ test('--proxy requires you to specify a protocol', (t) => {
 test('--proxy-all requires --proxy', (t) => {
   t.plan(1);
 
-  const options = ['.', '--proxy-all', 'true'];
-  const server = startServer(options);
+  let options = ['.', '--proxy-all', 'true'];
+  let server = startServer(options);
 
   tearDown(server, t);
 
@@ -133,19 +133,19 @@ test('--proxy-all requires --proxy', (t) => {
 test('--proxy-all does not consume following positional args', (t) => {
   t.plan(4);
 
-  const root = path.resolve(__dirname, 'fixtures', 'root');
-  const targetServer = httpServer.createServer({ root });
+  let root = path.resolve(__dirname, 'fixtures', 'root');
+  let targetServer = httpServer.createServer({ root });
 
   targetServer.listen(0, () => {
-    const targetPort = targetServer.address().port;
+    let targetPort = targetServer.address().port;
     getPort().then((port) => {
-      const options = [
+      let options = [
         '--proxy', `http://localhost:${targetPort}`,
         '--proxy-all',
         root,
         '--port', port
       ];
-      const server = startServer(options);
+      let server = startServer(options);
 
       tearDown(server, t);
       t.teardown(() => targetServer.close());
@@ -153,7 +153,7 @@ test('--proxy-all does not consume following positional args', (t) => {
       let sawRootLog = false;
 
       server.stdout.on('data', (msg) => {
-        const text = stripAnsi(msg.toString());
+        let text = stripAnsi(msg.toString());
         if (text.includes(root)) {
           sawRootLog = true;
         }
@@ -173,8 +173,8 @@ test('--proxy-all does not consume following positional args', (t) => {
 
 function doHeaderOptionTest(t, argv, obj) {
   getPort().then((port) => {
-    const options = ['.', '--port', port].concat(argv);
-    const server = startServer(options);
+    let options = ['.', '--port', port].concat(argv);
+    let server = startServer(options);
 
     tearDown(server, t);
 
@@ -182,7 +182,7 @@ function doHeaderOptionTest(t, argv, obj) {
       checkServerIsRunning(`http://localhost:${port}`, msg, t, (err, res) => {
         t.error(err);
 
-        for (const [k, v] of Object.entries(obj)) {
+        for (let [k, v] of Object.entries(obj)) {
           t.equal(res.headers[k], v, 'expected header value matches in response');
         }
       });
@@ -240,9 +240,9 @@ test('setting default content-type via cli', (t) => {
   t.plan(4);
 
   getPort().then((port) => {
-    const root = path.resolve(__dirname, 'public/');
-    const options = [root, '--port', port, '--content-type', 'text/custom'];
-    const server = startServer(options);
+    let root = path.resolve(__dirname, 'public/');
+    let options = [root, '--port', port, '--content-type', 'text/custom'];
+    let server = startServer(options);
 
     tearDown(server, t);
 

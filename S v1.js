@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 
-const PORT = process.env.PORT || 3000;
+let PORT = process.env.PORT || 3000;
 // Root directory that nested video paths are resolved relative to (./)
-const ROOT_DIR = path.resolve(process.cwd());
+let ROOT_DIR = path.resolve(process.cwd());
 
-const MIME_TYPES = {
+let MIME_TYPES = {
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.ogg': 'video/ogg',
@@ -19,7 +19,7 @@ const MIME_TYPES = {
 };
 
 function getMimeType(filePath) {
-  const ext = path.extname(filePath).toLowerCase();
+  let ext = path.extname(filePath).toLowerCase();
   return MIME_TYPES[ext] || 'application/octet-stream';
 }
 
@@ -40,26 +40,26 @@ async function resolveSafeVideoPath(rawSubpath) {
   }
 
   // Normalize forward/back slashes and strip leading slashes
-  const normalizedRel = decoded.replace(/\\/g, '/').replace(/^\/+/, '');
-  const candidatePath = path.resolve(ROOT_DIR, normalizedRel);
+  let normalizedRel = decoded.replace(/\\/g, '/').replace(/^\/+/, '');
+  let candidatePath = path.resolve(ROOT_DIR, normalizedRel);
 
   // Ensure candidatePath stays strictly inside ROOT_DIR
-  const rootWithSep = ROOT_DIR.endsWith(path.sep) ? ROOT_DIR : ROOT_DIR + path.sep;
+  let rootWithSep = ROOT_DIR.endsWith(path.sep) ? ROOT_DIR : ROOT_DIR + path.sep;
   if (!candidatePath.startsWith(rootWithSep)) {
     return null;
   }
 
   try {
     // Resolve symlinks so symlinked files cannot escape ROOT_DIR
-    const realRoot = await fsp.realpath(ROOT_DIR);
-    const realTarget = await fsp.realpath(candidatePath);
-    const realRootWithSep = realRoot.endsWith(path.sep) ? realRoot : realRoot + path.sep;
+    let realRoot = await fsp.realpath(ROOT_DIR);
+    let realTarget = await fsp.realpath(candidatePath);
+    let realRootWithSep = realRoot.endsWith(path.sep) ? realRoot : realRoot + path.sep;
 
     if (!realTarget.startsWith(realRootWithSep)) {
       return null;
     }
 
-    const stat = await fsp.stat(realTarget);
+    let stat = await fsp.stat(realTarget);
     if (!stat.isFile()) {
       return null;
     }
@@ -72,12 +72,12 @@ async function resolveSafeVideoPath(rawSubpath) {
 
 function parseRangeHeader(rangeHeader, fileSize) {
   // Supports single byte range: "bytes=start-end"
-  const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+  let match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
   if (!match) {
     return { error: 'malformed' };
   }
 
-  const [, startStr, endStr] = match;
+  let [, startStr, endStr] = match;
   if (startStr === '' && endStr === '') {
     return { error: 'malformed' };
   }
@@ -87,7 +87,7 @@ function parseRangeHeader(rangeHeader, fileSize) {
 
   if (startStr === '') {
     // Suffix range: "bytes=-N" (last N bytes)
-    const suffixLength = Number(endStr);
+    let suffixLength = Number(endStr);
     if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) {
       return { error: 'unsatisfiable' };
     }
@@ -111,15 +111,15 @@ function parseRangeHeader(rangeHeader, fileSize) {
   return { start, end };
 }
 
-const server = http.createServer(async (req, res) => {
+let server = http.createServer(async (req, res) => {
   if (!req.url || (req.method !== 'GET' && req.method !== 'HEAD')) {
     res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Method Not Allowed');
     return;
   }
 
-  const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  const prefix = '/video/';
+  let parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  let prefix = '/video/';
 
   if (!parsedUrl.pathname.startsWith(prefix)) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -127,8 +127,8 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const rawSubpath = parsedUrl.pathname.slice(prefix.length);
-  const resolved = await resolveSafeVideoPath(rawSubpath);
+  let rawSubpath = parsedUrl.pathname.slice(prefix.length);
+  let resolved = await resolveSafeVideoPath(rawSubpath);
 
   if (!resolved) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -136,13 +136,13 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const { filePath, stat } = resolved;
-  const fileSize = stat.size;
-  const contentType = getMimeType(filePath);
-  const rangeHeader = req.headers.range;
+  let { filePath, stat } = resolved;
+  let fileSize = stat.size;
+  let contentType = getMimeType(filePath);
+  let rangeHeader = req.headers.range;
 
   if (rangeHeader) {
-    const parsedRange = parseRangeHeader(rangeHeader, fileSize);
+    let parsedRange = parseRangeHeader(rangeHeader, fileSize);
 
     if (parsedRange.error === 'unsatisfiable') {
       res.writeHead(416, {
@@ -153,8 +153,8 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const { start, end } = parsedRange.error ? { start: 0, end: fileSize - 1 } : parsedRange;
-    const chunkSize = end - start + 1;
+    let { start, end } = parsedRange.error ? { start: 0, end: fileSize - 1 } : parsedRange;
+    let chunkSize = end - start + 1;
 
     res.writeHead(206, {
       'Content-Range': `bytes ${start}-${end}/${fileSize}`,
@@ -168,7 +168,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const stream = fs.createReadStream(filePath, { start, end });
+    let stream = fs.createReadStream(filePath, { start, end });
     stream.on('error', () => {
       if (!res.headersSent) {
         res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -191,7 +191,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const stream = fs.createReadStream(filePath);
+  let stream = fs.createReadStream(filePath);
   stream.on('error', () => {
     if (!res.headersSent) {
       res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });

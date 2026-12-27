@@ -10,13 +10,13 @@ module.exports = function sizeToString(stat, humanReadable, si) {
   }
 
   let bytes = stat.size;
-  const threshold = si ? 1000 : 1024;
+  let threshold = si ? 1000 : 1024;
 
   if (!humanReadable || bytes < threshold) {
     return `${bytes}B`;
   }
 
-  const units = ['k', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y'];
+  let units = ['k', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y'];
   let u = -1;
   do {
     bytes /= threshold;

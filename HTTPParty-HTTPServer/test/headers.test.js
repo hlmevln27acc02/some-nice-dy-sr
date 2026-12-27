@@ -1,16 +1,16 @@
 'use strict';
 
-const test = require('tap').test;
-const ecstatic = require('../lib/core');
-const http = require('http');
-const checkHeaders = require('./check-headers.js');
+let test = require('tap').test;
+let ecstatic = require('../lib/core');
+let http = require('http');
+let checkHeaders = require('./check-headers.js');
 
-const root = `${__dirname}/public`;
+let root = `${__dirname}/public`;
 
 test('headers object', (t) => {
   t.plan(4);
 
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({
       root,
       headers: {
@@ -31,7 +31,7 @@ test('headers object', (t) => {
 test('header string', (t) => {
   t.plan(3);
 
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({
       root,
       header: 'beep: boop', // for command-line --header 'beep: boop'
@@ -48,7 +48,7 @@ test('header string', (t) => {
 test('header array', (t) => {
   t.plan(3);
 
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({
       root,
       header: [
@@ -68,7 +68,7 @@ test('header array', (t) => {
 test('H array', (t) => {
   t.plan(3);
 
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({
       root,
       H: [
@@ -90,7 +90,7 @@ test('CRLF injection prevention', (t) => {
   t.plan(1);
 
   t.throws(() => {
-    const server = http.createServer(
+    let server = http.createServer(
       ecstatic({
         root,
         H: [

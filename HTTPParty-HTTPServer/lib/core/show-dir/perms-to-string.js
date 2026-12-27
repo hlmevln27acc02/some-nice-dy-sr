@@ -5,8 +5,8 @@ module.exports = function permsToString(stat) {
     return '????!!!???';
   }
 
-  const dir = stat.isDirectory() ? 'd' : '-';
-  const mode = stat.mode.toString(8);
+  let dir = stat.isDirectory() ? 'd' : '-';
+  let mode = stat.mode.toString(8);
 
   return dir + mode.slice(-3).split('').map(n => [
     '---',

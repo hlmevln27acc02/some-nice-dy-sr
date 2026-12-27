@@ -49,7 +49,7 @@ function HttpServer(options) {
   }
 
   // CRLF injection prevention
-  for ( const [key, value] of Object.entries(options.headers || {}) ) {
+  for ( let [key, value] of Object.entries(options.headers || {}) ) {
     if (typeof key !== 'string' || typeof value !== 'string') {
       throw new Error('Header is not a string or contains CRLF');
     }

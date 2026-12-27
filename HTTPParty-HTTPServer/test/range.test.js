@@ -1,21 +1,21 @@
 'use strict';
 
-const test = require('tap').test;
-const ecstatic = require('../lib/core');
-const http = require('http');
-const request = require('request');
-const eol = require('eol');
-const fs = require('fs');
-const path = require('path');
+let test = require('tap').test;
+let ecstatic = require('../lib/core');
+let http = require('http');
+let request = require('request');
+let eol = require('eol');
+let fs = require('fs');
+let path = require('path');
 
 test('range', (t) => {
   t.plan(4);
-  const server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
+  let server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
   t.on('end', () => { server.close(); });
 
   server.listen(0, () => {
-    const port = server.address().port;
-    const opts = {
+    let port = server.address().port;
+    let opts = {
       uri: `http://localhost:${port}/e.html`,
       headers: { range: '3-5' },
     };
@@ -30,12 +30,12 @@ test('range', (t) => {
 
 test('range past the end', (t) => {
   t.plan(4);
-  const server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
+  let server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
   t.on('end', () => { server.close(); });
 
   server.listen(0, () => {
-    const port = server.address().port;
-    const opts = {
+    let port = server.address().port;
+    let opts = {
       uri: `http://localhost:${port}/e.html`,
       headers: { range: '3-500' },
     };
@@ -50,15 +50,15 @@ test('range past the end', (t) => {
 
 test('range starts beyond the end', (t) => {
   t.plan(4);
-  const server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
+  let server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
   t.on('end', () => { server.close(); });
 
-  const filePath = path.join(__dirname, 'public/subdir/e.html');
-  const fileSize = fs.statSync(filePath).size;
+  let filePath = path.join(__dirname, 'public/subdir/e.html');
+  let fileSize = fs.statSync(filePath).size;
 
   server.listen(0, () => {
-    const port = server.address().port;
-    const opts = {
+    let port = server.address().port;
+    let opts = {
       uri: `http://localhost:${port}/e.html`,
       headers: { range: '500-' },
     };
@@ -73,15 +73,15 @@ test('range starts beyond the end', (t) => {
 
 test('NaN range', (t) => {
   t.plan(4);
-  const server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
+  let server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
   t.on('end', () => { server.close(); });
 
-  const filePath = path.join(__dirname, 'public/subdir/e.html');
-  const fileSize = fs.statSync(filePath).size;
+  let filePath = path.join(__dirname, 'public/subdir/e.html');
+  let fileSize = fs.statSync(filePath).size;
 
   server.listen(0, () => {
-    const port = server.address().port;
-    const opts = {
+    let port = server.address().port;
+    let opts = {
       uri: `http://localhost:${port}/e.html`,
       headers: { range: 'abc-def' },
     };
@@ -96,15 +96,15 @@ test('NaN range', (t) => {
 
 test('flipped range', (t) => {
   t.plan(4);
-  const server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
+  let server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
   t.on('end', () => { server.close(); });
 
-  const filePath = path.join(__dirname, 'public/subdir/e.html');
-  const fileSize = fs.statSync(filePath).size;
+  let filePath = path.join(__dirname, 'public/subdir/e.html');
+  let fileSize = fs.statSync(filePath).size;
 
   server.listen(0, () => {
-    const port = server.address().port;
-    const opts = {
+    let port = server.address().port;
+    let opts = {
       uri: `http://localhost:${port}/e.html`,
       headers: { range: '333-222' },
     };
@@ -120,12 +120,12 @@ test('flipped range', (t) => {
 test('partial range', (t) => {
   // 1 test is platform depedent "res.headers['content-range']"
   t.plan(5);
-  const server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
+  let server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
   t.on('end', () => { server.close(); });
 
   server.listen(0, () => {
-    const port = server.address().port;
-    const opts = {
+    let port = server.address().port;
+    let opts = {
       uri: `http://localhost:${port}/e.html`,
       headers: { range: '3-' },
     };
@@ -145,12 +145,12 @@ test('partial range', (t) => {
 
 test('include last-modified, etag and cache-control headers', (t) => {
   t.plan(4);
-  const server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
+  let server = http.createServer(ecstatic(`${__dirname}/public/subdir`));
   t.on('end', () => { server.close(); });
 
   server.listen(0, () => {
-    const port = server.address().port;
-    const opts = {
+    let port = server.address().port;
+    let opts = {
       uri: `http://localhost:${port}/e.html`,
       headers: { range: '3-5' },
     };

@@ -1,9 +1,9 @@
 'use strict';
 
-const test = require('tap').test;
-const http = require('http');
-const request = require('request');
-const ecstatic = require('../lib/core');
+let test = require('tap').test;
+let http = require('http');
+let request = require('request');
+let ecstatic = require('../lib/core');
 
 test('custom contentType via .types file', (t) => {
   let server = null;
@@ -20,7 +20,7 @@ test('custom contentType via .types file', (t) => {
   t.plan(3);
 
   server.listen(0, () => {
-    const port = server.address().port;
+    let port = server.address().port;
     request.get(`http://localhost:${port}/custom_mime_type.opml`, (err, res) => {
       t.error(err);
       t.equal(res.statusCode, 200, 'custom_mime_type.opml should be found');

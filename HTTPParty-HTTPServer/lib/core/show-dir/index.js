@@ -1,37 +1,37 @@
 'use strict';
 
-const styles = require('./styles');
-const lastModifiedToString = require('./last-modified-to-string');
-const permsToString = require('./perms-to-string');
-const sizeToString = require('./size-to-string');
-const sortFiles = require('./sort-files');
-const fs = require('fs');
-const path = require('path');
-const he = require('he');
-const etag = require('../etag');
-const url = require('url');
-const status = require('../status-handlers');
+let styles = require('./styles');
+let lastModifiedToString = require('./last-modified-to-string');
+let permsToString = require('./perms-to-string');
+let sizeToString = require('./size-to-string');
+let sortFiles = require('./sort-files');
+let fs = require('fs');
+let path = require('path');
+let he = require('he');
+let etag = require('../etag');
+let url = require('url');
+let status = require('../status-handlers');
 
-const supportedIcons = styles.icons;
-const css = styles.css;
+let supportedIcons = styles.icons;
+let css = styles.css;
 
 module.exports = (opts) => {
   // opts are parsed by opts.js, defaults already applied
-  const cache = opts.cache;
-  const root = path.resolve(opts.root);
-  const baseDir = opts.baseDir;
-  const humanReadable = opts.humanReadable;
-  const hidePermissions = opts.hidePermissions;
-  const handleError = opts.handleError;
-  const showDotfiles = opts.showDotfiles;
-  const si = opts.si;
-  const weakEtags = opts.weakEtags;
+  let cache = opts.cache;
+  let root = path.resolve(opts.root);
+  let baseDir = opts.baseDir;
+  let humanReadable = opts.humanReadable;
+  let hidePermissions = opts.hidePermissions;
+  let handleError = opts.handleError;
+  let showDotfiles = opts.showDotfiles;
+  let si = opts.si;
+  let weakEtags = opts.weakEtags;
 
   return function middleware(req, res, next) {
     // Figure out the path for the file from the given url
-    const parsed = url.parse(req.url);
-    const pathname = decodeURIComponent(parsed.pathname);
-    const dir = path.normalize(
+    let parsed = url.parse(req.url);
+    let pathname = decodeURIComponent(parsed.pathname);
+    let dir = path.normalize(
       path.join(
         root,
         path.relative(
@@ -78,37 +78,37 @@ module.exports = (opts) => {
         // information so that render() can deliver the best user experience
         // possible.
         function prerender(dirs, renderFiles, errs) {
-          const filenamesThatExist = new Set();
+          let filenamesThatExist = new Set();
 
           // Putting filenames in a set first keeps us in O(n) time complexity
           for (let i=0; i < renderFiles.length; i++) {
-            const [name, stat] = renderFiles[i];
+            let [name, stat] = renderFiles[i];
             filenamesThatExist.add(name);
-            const renderOptions = {};
+            let renderOptions = {};
             renderFiles[i] = [name, stat, renderOptions];
           }
 
           // Set render options for compressed files
-          for (const [name, _stat, renderOptions] of renderFiles) {
+          for (let [name, _stat, renderOptions] of renderFiles) {
             if (
               opts.brotli &&
               ! opts.forceContentEncoding &&
               name.endsWith('.br')
             ) {
-              const uncompressedName = name.slice(0, -'.br'.length);
+              let uncompressedName = name.slice(0, -'.br'.length);
               if (filenamesThatExist.has(uncompressedName)) {
                 continue;
               }
               renderOptions.uncompressedName = uncompressedName;
             }
           }
-          for (const [name, _stat, renderOptions] of renderFiles) {
+          for (let [name, _stat, renderOptions] of renderFiles) {
             if (
               opts.gzip &&
               ! opts.forceContentEncoding &&
               name.endsWith('.gz')
             ) {
-              const uncompressedName = name.slice(0, -'.gz'.length);
+              let uncompressedName = name.slice(0, -'.gz'.length);
               if (filenamesThatExist.has(uncompressedName)) {
                 continue;
               }
@@ -136,10 +136,10 @@ module.exports = (opts) => {
 
           html += '<table>';
 
-          const failed = false;
-          const writeRow = (file) => {
+          let failed = false;
+          let writeRow = (file) => {
             // render a row given a [name, stat, renderOptions] tuple
-            const isDir = file[1].isDirectory && file[1].isDirectory();
+            let isDir = file[1].isDirectory && file[1].isDirectory();
             let href = `./${encodeURIComponent(file[0])}`;
 
             // append trailing slash and query for dir entry
@@ -153,10 +153,10 @@ module.exports = (opts) => {
 
             if (file[2] && file[2].uncompressedName) {
               // This is a compressed file, show both names with separate links
-              const uncompressedName = he.encode(file[2].uncompressedName);
-              const compressedName = he.encode(file[0]);
-              const uncompressedHref = `./${encodeURIComponent(file[2].uncompressedName)}`;
-              const asterisk = `<span title="served from compressed file">*</span>`;
+              let uncompressedName = he.encode(file[2].uncompressedName);
+              let compressedName = he.encode(file[0]);
+              let uncompressedHref = `./${encodeURIComponent(file[2].uncompressedName)}`;
+              let asterisk = `<span title="served from compressed file">*</span>`;
               displayNameHTML = `<a href="${uncompressedHref}">${uncompressedName}</a>` +
                 `${asterisk} (<a href="${href}">${compressedName}</a>)`;
               fileSize += '*';
@@ -165,9 +165,9 @@ module.exports = (opts) => {
               displayNameHTML = `<a href="${href}">${he.encode(file[0]) + ((isDir) ? '/' : '')}</a>`;
             }
 
-            const ext = file[0].split('.').pop();
-            const classForNonDir = supportedIcons[ext] ? ext : '_page';
-            const iconClass = `icon-${isDir ? '_blank' : classForNonDir}`;
+            let ext = file[0].split('.').pop();
+            let classForNonDir = supportedIcons[ext] ? ext : '_page';
+            let iconClass = `icon-${isDir ? '_blank' : classForNonDir}`;
 
             // TODO: use stylessheets?
             html += `${'<tr>' +

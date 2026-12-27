@@ -1,23 +1,23 @@
 'use strict';
 
-const test = require('tap').test;
-const ecstatic = require('../lib/core');
-const http = require('http');
-const request = require('request');
-const path = require('path');
+let test = require('tap').test;
+let ecstatic = require('../lib/core');
+let http = require('http');
+let request = require('request');
+let path = require('path');
 
-const root = `${__dirname}/public`;
-const baseDir = 'base';
+let root = `${__dirname}/public`;
+let baseDir = 'base';
 
 require('fs').mkdirSync(`${root}/emptyDir`, {recursive: true});
 
-const cases = require('./fixtures/common-cases-error');
+let cases = require('./fixtures/common-cases-error');
 
 test('core', (t) => {
   require('portfinder').getPort((err, port) => {
-    const filenames = Object.keys(cases);
+    let filenames = Object.keys(cases);
 
-    const server = http.createServer(
+    let server = http.createServer(
       ecstatic({
         root,
         gzip: true,
@@ -31,8 +31,8 @@ test('core', (t) => {
     server.listen(port, () => {
       let pending = filenames.length;
       filenames.forEach((file) => {
-        const uri = `http://localhost:${port}${path.join('/', baseDir, file)}`;
-        const headers = cases[file].headers || {};
+        let uri = `http://localhost:${port}${path.join('/', baseDir, file)}`;
+        let headers = cases[file].headers || {};
 
         request.get({
           uri,
@@ -42,7 +42,7 @@ test('core', (t) => {
           if (err) {
             t.fail(err);
           }
-          const r = cases[file];
+          let r = cases[file];
           t.equal(res.statusCode, r.code, `status code for \`${file}\``);
 
           if (r.type !== undefined) {

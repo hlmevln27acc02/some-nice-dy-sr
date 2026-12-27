@@ -1,19 +1,19 @@
 'use strict';
 
-const test = require('tap').test;
-const ecstatic = require('../lib/core');
-const http = require('http');
-const path = require('path');
-const request = require('request');
+let test = require('tap').test;
+let ecstatic = require('../lib/core');
+let http = require('http');
+let path = require('path');
+let request = require('request');
 
 test('if-modified-since illegal access date', (t) => {
-  const dir = path.join(__dirname, 'public');
-  const server = http.createServer(ecstatic(dir));
+  let dir = path.join(__dirname, 'public');
+  let server = http.createServer(ecstatic(dir));
 
   t.plan(2);
 
   server.listen(0, () => {
-    const opts = {
+    let opts = {
       url: `http://localhost:${server.address().port}/a.txt`,
       headers: { 'if-modified-since': '275760-09-24' },
     };

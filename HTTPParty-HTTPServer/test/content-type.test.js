@@ -1,11 +1,11 @@
 'use strict';
 
-const test = require('tap').test;
-const http = require('http');
-const ecstatic = require('../lib/core');
-const checkHeaders = require('./check-headers.js');
+let test = require('tap').test;
+let http = require('http');
+let ecstatic = require('../lib/core');
+let checkHeaders = require('./check-headers.js');
 
-const root = `${__dirname}/public/`;
+let root = `${__dirname}/public/`;
 
 test('global default contentType', (t) => {
   let server = null;
@@ -30,7 +30,7 @@ test('global default contentType', (t) => {
 test('content type text', (t) => {
   t.plan(3);
 
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({root})
   );
 
@@ -42,7 +42,7 @@ test('content type text', (t) => {
 test('content type binary', (t) => {
   t.plan(3);
 
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({root})
   );
 
@@ -54,7 +54,7 @@ test('content type binary', (t) => {
 test('charset arabic', (t) => {
   t.plan(3);
 
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({root})
   );
 
@@ -66,7 +66,7 @@ test('charset arabic', (t) => {
 test('charset Shift_JIS', (t) => {
   t.plan(3);
 
-  const server = http.createServer(
+  let server = http.createServer(
     ecstatic({root})
   );
 

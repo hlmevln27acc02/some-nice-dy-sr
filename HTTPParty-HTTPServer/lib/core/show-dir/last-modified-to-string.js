@@ -5,7 +5,7 @@ module.exports = function lastModifiedToString(stat) {
     // stat error (eg, broken symlink)
     return 'Unknown Date';
   }
-  const t = new Date(stat.mtime);
+  let t = new Date(stat.mtime);
   return (('0' + (t.getDate())).slice(-2) + '-' +
           t.toLocaleString('default', { month: 'short' }) + '-' +
           t.getFullYear() + ' ' +

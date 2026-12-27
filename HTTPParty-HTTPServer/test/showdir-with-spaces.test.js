@@ -1,19 +1,19 @@
 'use strict';
 
-const test = require('tap').test;
-const ecstatic = require('../lib/core');
-const http = require('http');
-const request = require('request');
-const path = require('path');
+let test = require('tap').test;
+let ecstatic = require('../lib/core');
+let http = require('http');
+let request = require('request');
+let path = require('path');
 
-const root = `${__dirname}/public`;
-const baseDir = 'base';
+let root = `${__dirname}/public`;
+let baseDir = 'base';
 
 test('directory listing when directory name contains spaces', (t) => {
   require('portfinder').getPort((err, port) => {
-    const uri = `http://localhost:${port}${path.join('/', baseDir, 'subdir_with%20space')}`;
+    let uri = `http://localhost:${port}${path.join('/', baseDir, 'subdir_with%20space')}`;
 
-    const server = http.createServer(
+    let server = http.createServer(
       ecstatic({
         root,
         baseDir,

@@ -1,9 +1,9 @@
 'use strict';
 
-const test = require('tap').test;
-const http = require('http');
-const request = require('request');
-const ecstatic = require('../lib/core');
+let test = require('tap').test;
+let http = require('http');
+let request = require('request');
+let ecstatic = require('../lib/core');
 
 test('custom cache option number', (t) => {
   let server = null;
@@ -20,7 +20,7 @@ test('custom cache option number', (t) => {
   t.plan(3);
 
   server.listen(0, () => {
-    const port = server.address().port;
+    let port = server.address().port;
     request.get(`http://localhost:${port}/a.txt`, (err, res) => {
       t.error(err);
       t.equal(res.statusCode, 200, 'a.txt should be found');
@@ -45,7 +45,7 @@ test('custom cache option string', (t) => {
   t.plan(3);
 
   server.listen(0, () => {
-    const port = server.address().port;
+    let port = server.address().port;
     request.get(`http://localhost:${port}/a.txt`, (err, res) => {
       t.error(err);
       t.equal(res.statusCode, 200, 'a.txt should be found');
@@ -74,7 +74,7 @@ test('custom cache option function returning a number', (t) => {
   t.plan(6);
 
   server.listen(0, () => {
-    const port = server.address().port;
+    let port = server.address().port;
     request.get(`http://localhost:${port}/a.txt`, (err, res) => {
       t.error(err);
       t.equal(res.statusCode, 200, 'a.txt should be found');
@@ -109,7 +109,7 @@ test('custom cache option function returning a string', (t) => {
   t.plan(6);
 
   server.listen(0, () => {
-    const port = server.address().port;
+    let port = server.address().port;
     request.get(`http://localhost:${port}/a.txt`, (err, res) => {
       t.error(err);
       t.equal(res.statusCode, 200, 'a.txt should be found');

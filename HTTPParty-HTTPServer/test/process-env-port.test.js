@@ -1,16 +1,16 @@
 'use strict';
 
-const test = require('tap').test;
-const request = require('request');
-const spawn = require('child_process').spawn;
+let test = require('tap').test;
+let request = require('request');
+let spawn = require('child_process').spawn;
 
 function getRandomInt(min, max) {
   return Math.floor((Math.random() * ((max - min) + 1))) + min;
 }
 
-const sanePort = getRandomInt(1025, 65536);
-const floatingPointPort = 9090.86;
-const insanePorts = [-1, 65537];
+let sanePort = getRandomInt(1025, 65536);
+let floatingPointPort = 9090.86;
+let insanePorts = [-1, 65537];
 
 function checkServerIsRunning(url, msg, ps, t) {
  if (!msg.toString().match(/Starting up/)) {
@@ -28,7 +28,7 @@ function checkServerIsRunning(url, msg, ps, t) {
 }
 
 function startServer(url, port, t) {
-  const ecstatic = spawn(process.execPath, [require.resolve('../bin/http-server')], {
+  let ecstatic = spawn(process.execPath, [require.resolve('../bin/http-server')], {
     env: {
       PORT: String(port),
     },

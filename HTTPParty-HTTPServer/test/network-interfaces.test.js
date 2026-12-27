@@ -1,16 +1,16 @@
 'use strict';
 
-const test = require('tap').test;
-const os = require('os');
+let test = require('tap').test;
+let os = require('os');
 
 test('network interface display handles both string and numeric family values', (t) => {
   t.plan(4);
 
   // Store original function to restore later
-  const originalNetworkInterfaces = os.networkInterfaces;
+  let originalNetworkInterfaces = os.networkInterfaces;
 
   // Mock data with string family values (Node < 18)
-  const mockInterfacesString = {
+  let mockInterfacesString = {
     'eth0': [
       { family: 'IPv4', address: '192.168.1.100', internal: false },
       { family: 'IPv6', address: '::1', internal: false }
@@ -21,7 +21,7 @@ test('network interface display handles both string and numeric family values', 
   };
 
   // Mock data with numeric family values (Node >= 18)
-  const mockInterfacesNumeric = {
+  let mockInterfacesNumeric = {
     'eth0': [
       { family: 4, address: '192.168.1.100', internal: false },
       { family: 6, address: '::1', internal: false }
@@ -33,7 +33,7 @@ test('network interface display handles both string and numeric family values', 
 
   // Test the logic that filters IPv4 interfaces (extracted from bin/http-server)
   function getIPv4Addresses(interfaces) {
-    const addresses = [];
+    let addresses = [];
     Object.keys(interfaces).forEach(function (dev) {
       interfaces[dev].forEach(function (details) {
         // This is the fix: handle both string and numeric family values
@@ -62,7 +62,7 @@ test('network interface display handles both string and numeric family values', 
 test('network interface filtering excludes IPv6 link-local addresses', (t) => {
   t.plan(2);
 
-  const mockInterfaces = {
+  let mockInterfaces = {
     'eth0': [
       { family: 4, address: '192.168.1.100', internal: false },
       { family: 6, address: '2001:db8::1', internal: false },
@@ -71,8 +71,8 @@ test('network interface filtering excludes IPv6 link-local addresses', (t) => {
   };
 
   // Extract the IPv6 filtering logic from bin/http-server
-  const ipv6Addresses = [];
-  const ipv4Addresses = [];
+  let ipv6Addresses = [];
+  let ipv4Addresses = [];
   
   Object.keys(mockInterfaces).forEach(function (dev) {
     mockInterfaces[dev].forEach(function (details) {
